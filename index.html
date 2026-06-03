@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victor IA Tracker v2 — Dashboard</title>
+    <link rel="stylesheet" href="design-system.css">
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    <style>
+        body { background: var(--black); color: var(--text); }
+        .header { height: 58px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 2rem; }
+        .logo { font-weight: 700; margin-right: 2rem; }
+        .nav { display: flex; gap: 2rem; flex: 1; }
+        .nav-link { color: var(--text2); cursor: pointer; transition: color var(--transition-normal); }
+        .nav-link:hover { color: var(--accent); }
+        .container { max-width: 1280px; margin: 0 auto; padding: 2rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .kpi-card { background: var(--surface); border: 1px solid var(--border); padding: 1.5rem; border-radius: var(--radius-lg); }
+        .kpi-number { font-size: 2.5rem; font-weight: 900; color: var(--text); }
+        .kpi-label { font-size: 0.875rem; color: var(--text2); margin-top: 0.5rem; }
+        .kpi-change { color: #00F584; font-size: 0.875rem; margin-top: 0.5rem; }
+        .chart-card { background: var(--surface); border: 1px solid var(--border); padding: 1.5rem; border-radius: var(--radius-lg); grid-column: span 2; }
+        @media (max-width: 768px) { .chart-card { grid-column: span 1; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">📊 TRACKER v2</div>
+        <nav class="nav">
+            <span class="nav-link">Resumen</span>
+            <span class="nav-link">Finanzas</span>
+            <span class="nav-link">Proyectos</span>
+            <span class="nav-link">Actividad</span>
+        </nav>
+    </div>
+
+    <div class="container">
+        <h1 style="font-size: 2rem; margin-bottom: 2rem;">Dashboard</h1>
+        
+        <div class="grid-3">
+            <div class="kpi-card">
+                <div class="kpi-number">42</div>
+                <div class="kpi-label">Proyectos Activos</div>
+                <div class="kpi-change">↑ 12% vs mes anterior</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-number">$1.2M</div>
+                <div class="kpi-label">Ingresos Generados</div>
+                <div class="kpi-change">↑ 28% vs mes anterior</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-number">94%</div>
+                <div class="kpi-label">Eficiencia Equipo</div>
+                <div class="kpi-change">↑ 5% vs mes anterior</div>
+            </div>
+            <div class="chart-card">
+                <h3 style="margin-bottom: 1rem;">Ingresos Mensual</h3>
+                <canvas id="chart1"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3 style="margin-bottom: 1rem;">Distribución por Proyecto</h3>
+                <canvas id="chart2"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ctx1 = document.getElementById('chart1').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Ingresos ($1000s)',
+                    data: [150, 200, 180, 250, 300, 350],
+                    borderColor: '#FFD60A',
+                    backgroundColor: 'rgba(255, 214, 10, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        const ctx2 = document.getElementById('chart2').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Website', 'App', 'Dashboard', 'Otros'],
+                datasets: [{
+                    data: [30, 25, 25, 20],
+                    backgroundColor: ['#FFD60A', '#00D9FF', '#00F584', '#8B5CF6']
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+</body>
+</html>
