@@ -217,6 +217,7 @@
         tbody tr {
             border-bottom: 1px solid var(--border);
             transition: background var(--transition-normal);
+            height: 60px;
         }
 
         tbody tr:hover {
@@ -224,8 +225,15 @@
         }
 
         td {
-            padding: 1.25rem;
+            padding: 0.75rem 1rem;
             color: var(--text);
+            vertical-align: middle;
+            max-width: 300px;
+        }
+
+        td:nth-child(3) {
+            max-width: 250px;
+            overflow: hidden;
         }
 
         /* COLUMNAS ESPECIALES */
@@ -491,18 +499,15 @@
                         <tr>
                             <td>2026-06-08</td>
                             <td>18:00</td>
-                            <td>
-                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
-                                    <div class="col-icon dev" style="width: 32px; height: 32px;">
-                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <polyline points="16 18 22 12 16 6"></polyline>
-                                            <polyline points="8 6 2 12 8 18"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <div style="font-weight: 600;">Apps: chrome:VICTO</div>
-                                        <div style="color: var(--text2); font-size: 0.8rem;">R IA · Tracker Panel de Control 2min · terminal 0min</div>
-                                    </div>
+                            <td style="display: flex; gap: 0.5rem; align-items: center;">
+                                <div class="col-icon dev" style="width: 28px; height: 28px; flex-shrink: 0;">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <polyline points="16 18 22 12 16 6"></polyline>
+                                        <polyline points="8 6 2 12 8 18"></polyline>
+                                    </svg>
+                                </div>
+                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <div style="font-weight: 600; font-size: 0.85rem;">Chrome Tracker</div>
                                 </div>
                             </td>
                             <td>DESARROLLO</td>
@@ -516,18 +521,15 @@
                         <tr>
                             <td>2026-06-08</td>
                             <td>17:00</td>
-                            <td>
-                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
-                                    <div class="col-icon dev" style="width: 32px; height: 32px;">
-                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <polyline points="16 18 22 12 16 6"></polyline>
-                                            <polyline points="8 6 2 12 8 18"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <div style="font-weight: 600;">Apps: vscode 30min</div>
-                                        <div style="color: var(--text2); font-size: 0.8rem;">chrome:Settings - Privacy and security 4min · whatsapp 0min</div>
-                                    </div>
+                            <td style="display: flex; gap: 0.5rem; align-items: center;">
+                                <div class="col-icon dev" style="width: 28px; height: 28px; flex-shrink: 0;">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <polyline points="16 18 22 12 16 6"></polyline>
+                                        <polyline points="8 6 2 12 8 18"></polyline>
+                                    </svg>
+                                </div>
+                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <div style="font-weight: 600; font-size: 0.85rem;">VSCode 30min</div>
                                 </div>
                             </td>
                             <td>DESARROLLO</td>
@@ -535,24 +537,21 @@
                             <td><span class="time-cost"><span>35m 5s</span></span></td>
                             <td><span class="time-cost"><span>$1</span></span></td>
                             <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | VERCEL</span></td>
-                            <td style="color: var(--text2);">Feature tracker mejorado</td>
+                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE</span></td>
+                            <td style="color: var(--text2);">Feature tracker</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>16:00</td>
-                            <td>
-                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
-                                    <div class="col-icon test" style="width: 32px; height: 32px;">
-                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <circle cx="12" cy="12" r="10"></circle>
-                                            <polyline points="12 6 12 12 16 14"></polyline>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <div style="font-weight: 600;">Apps: vscode 23min</div>
-                                        <div style="color: var(--text2); font-size: 0.8rem;">hubspot 13min · chrome:Editar Página</div>
-                                    </div>
+                            <td style="display: flex; gap: 0.5rem; align-items: center;">
+                                <div class="col-icon test" style="width: 28px; height: 28px; flex-shrink: 0;">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                    </svg>
+                                </div>
+                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <div style="font-weight: 600; font-size: 0.85rem;">Testing VSCode</div>
                                 </div>
                             </td>
                             <td>TESTING</td>
@@ -560,24 +559,21 @@
                             <td><span class="time-cost"><span>43m 55s</span></span></td>
                             <td><span class="time-cost"><span>$10</span></span></td>
                             <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(255,107,107,0.1); color: #FF6B6B; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | HUBSPOT</span></td>
-                            <td style="color: var(--text2);">Tests unitarios OK</td>
+                            <td><span style="background: rgba(255,107,107,0.1); color: #FF6B6B; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE</span></td>
+                            <td style="color: var(--text2);">Tests OK</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>15:00</td>
-                            <td>
-                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
-                                    <div class="col-icon design" style="width: 32px; height: 32px;">
-                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <circle cx="12" cy="12" r="9"></circle>
-                                            <circle cx="12" cy="12" r="3"></circle>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <div style="font-weight: 600;">Figma Design System Review</div>
-                                        <div style="color: var(--text2); font-size: 0.8rem;">Componentes y estilos actualizados</div>
-                                    </div>
+                            <td style="display: flex; gap: 0.5rem; align-items: center;">
+                                <div class="col-icon design" style="width: 28px; height: 28px; flex-shrink: 0;">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <circle cx="12" cy="12" r="9"></circle>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </div>
+                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <div style="font-weight: 600; font-size: 0.85rem;">Figma Design Review</div>
                                 </div>
                             </td>
                             <td>DESIGN</td>
@@ -586,22 +582,19 @@
                             <td><span class="time-cost"><span>$4</span></span></td>
                             <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
                             <td><span style="background: rgba(139,92,246,0.1); color: #8B5CF6; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">FIGMA</span></td>
-                            <td style="color: var(--text2);">Design tokens sync</td>
+                            <td style="color: var(--text2);">Design sync</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>14:00</td>
-                            <td>
-                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
-                                    <div class="col-icon docs" style="width: 32px; height: 32px;">
-                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M9 12h6M9 16h6M9 8h6M5 20h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"></path>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <div style="font-weight: 600;">Documentation: API Endpoints</div>
-                                        <div style="color: var(--text2); font-size: 0.8rem;">Especificación técnica REST completa</div>
-                                    </div>
+                            <td style="display: flex; gap: 0.5rem; align-items: center;">
+                                <div class="col-icon docs" style="width: 28px; height: 28px; flex-shrink: 0;">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M9 12h6M9 16h6M9 8h6M5 20h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"></path>
+                                    </svg>
+                                </div>
+                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <div style="font-weight: 600; font-size: 0.85rem;">API Documentation</div>
                                 </div>
                             </td>
                             <td>DOCS</td>
@@ -609,8 +602,8 @@
                             <td><span class="time-cost"><span>52m 15s</span></span></td>
                             <td><span class="time-cost"><span>$8</span></span></td>
                             <td><span class="badge badge-in-progress">⊙ EN PROGRESO</span></td>
-                            <td><span style="background: rgba(0,245,132,0.1); color: #00F584; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">NOTION | GITHUB</span></td>
-                            <td style="color: var(--text2);">API v2 completada</td>
+                            <td><span style="background: rgba(0,245,132,0.1); color: #00F584; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">NOTION</span></td>
+                            <td style="color: var(--text2);">API v2 done</td>
                         </tr>
                     </tbody>
                 </table>
