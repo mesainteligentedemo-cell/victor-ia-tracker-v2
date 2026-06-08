@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Victor IA Tracker v2 — Dashboard</title>
     <link rel="stylesheet" href="design-system.css">
-    <link rel="stylesheet" href="icons.svg">
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -15,7 +14,7 @@
 
         /* HEADER */
         .header {
-            height: 58px;
+            height: 60px;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
             display: flex;
@@ -24,11 +23,52 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 1.5rem;
         }
-        .logo { font-weight: 700; margin-right: 2rem; font-size: 1.1rem; }
-        .nav { display: flex; gap: 2rem; flex: 1; }
-        .nav-link { color: var(--text2); cursor: pointer; transition: color var(--transition-normal); font-size: 0.875rem; font-weight: 500; }
-        .nav-link:hover, .nav-link.active { color: var(--accent); }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1.5rem;
+            flex: 1;
+            overflow-x: auto;
+            align-items: center;
+        }
+
+        .nav::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .nav::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .nav-link {
+            color: var(--text2);
+            cursor: pointer;
+            transition: color var(--transition-normal);
+            font-size: 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent);
+        }
 
         /* CONTAINER */
         .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
@@ -271,20 +311,32 @@
             th, td {
                 padding: 0.75rem;
             }
+
+            .nav {
+                gap: 1rem;
+            }
+
+            .nav-link {
+                font-size: 0.75rem;
+            }
         }
 
         @media (max-width: 768px) {
             .header {
-                flex-direction: column;
-                height: auto;
-                padding: 1rem;
+                padding: 0 1rem;
                 gap: 1rem;
             }
 
+            .logo {
+                font-size: 0.9rem;
+            }
+
             .nav {
-                width: 100%;
-                gap: 1rem;
-                overflow-x: auto;
+                gap: 0.75rem;
+            }
+
+            .nav-link {
+                font-size: 0.7rem;
             }
 
             .bitacora-header {
@@ -295,6 +347,7 @@
             .bitacora-stats {
                 width: 100%;
                 flex-wrap: wrap;
+                gap: 1rem;
             }
 
             .export-btn {
@@ -309,21 +362,25 @@
             th, td {
                 padding: 0.5rem;
             }
+
+            .container {
+                padding: 1rem;
+            }
         }
     </style>
 </head>
 <body>
     <!-- HEADER -->
     <div class="header">
-        <div class="logo">▼ TRACKER v2</div>
+        <div class="logo">⊽ TRACKER</div>
         <nav class="nav">
-            <span class="nav-link active">DASHBOARD</span>
-            <span class="nav-link">ANALYTICS</span>
-            <span class="nav-link">FINANZAS</span>
-            <span class="nav-link">ORGANIGRAMA</span>
-            <span class="nav-link">SOFTWARE & APIS</span>
-            <span class="nav-link">ENTRADAS</span>
-            <span class="nav-link">REPORTES</span>
+            <span class="nav-link active">Dashboard</span>
+            <span class="nav-link">Analytics</span>
+            <span class="nav-link">Finanzas</span>
+            <span class="nav-link">Organigrama</span>
+            <span class="nav-link">Software</span>
+            <span class="nav-link">Entradas</span>
+            <span class="nav-link">Reportes</span>
             <span class="nav-link">CRM</span>
         </nav>
     </div>
