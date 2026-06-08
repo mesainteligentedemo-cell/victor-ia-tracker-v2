@@ -5,41 +5,334 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Victor IA Tracker v2 — Dashboard</title>
     <link rel="stylesheet" href="design-system.css">
+    <link rel="stylesheet" href="icons.svg">
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
     <style>
         body { background: var(--black); color: var(--text); }
-        .header { height: 58px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 2rem; }
-        .logo { font-weight: 700; margin-right: 2rem; }
+
+        /* HEADER */
+        .header {
+            height: 58px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; margin-right: 2rem; font-size: 1.1rem; }
         .nav { display: flex; gap: 2rem; flex: 1; }
-        .nav-link { color: var(--text2); cursor: pointer; transition: color var(--transition-normal); }
-        .nav-link:hover { color: var(--accent); }
-        .container { max-width: 1280px; margin: 0 auto; padding: 2rem; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
-        .kpi-card { background: var(--surface); border: 1px solid var(--border); padding: 1.5rem; border-radius: var(--radius-lg); }
+        .nav-link { color: var(--text2); cursor: pointer; transition: color var(--transition-normal); font-size: 0.875rem; font-weight: 500; }
+        .nav-link:hover, .nav-link.active { color: var(--accent); }
+
+        /* CONTAINER */
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+        /* KPI CARDS */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+        .kpi-card { background: var(--surface); border: 1px solid var(--border); padding: 1.5rem; border-radius: var(--radius-lg); transition: all var(--transition-normal); }
+        .kpi-card:hover { border-color: var(--accent); box-shadow: 0 0 20px rgba(255,214,10,0.1); }
         .kpi-number { font-size: 2.5rem; font-weight: 900; color: var(--text); }
-        .kpi-label { font-size: 0.875rem; color: var(--text2); margin-top: 0.5rem; }
+        .kpi-label { font-size: 0.875rem; color: var(--text2); margin-top: 0.5rem; font-weight: 500; }
         .kpi-change { color: #00F584; font-size: 0.875rem; margin-top: 0.5rem; }
+
+        /* CHART CARDS */
         .chart-card { background: var(--surface); border: 1px solid var(--border); padding: 1.5rem; border-radius: var(--radius-lg); grid-column: span 2; }
         @media (max-width: 768px) { .chart-card { grid-column: span 1; } }
+
+        /* SECTION ENTRADAS */
+        .entradas-section { margin-top: 4rem; }
+
+        .bitacora-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--surface2) 0%, var(--surface3) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            border-left: 3px solid var(--accent);
+        }
+
+        .bitacora-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .bitacora-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,214,10,0.1);
+            border: 1px solid rgba(255,214,10,0.3);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 1.25rem;
+        }
+
+        .bitacora-info h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .bitacora-info p {
+            font-size: 0.875rem;
+            color: var(--text2);
+        }
+
+        .bitacora-stats {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        /* EXPORT BUTTON */
+        .export-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255,214,10,0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .export-btn:hover {
+            background: var(--accent);
+            color: var(--black);
+            box-shadow: 0 0 20px rgba(255,214,10,0.3);
+        }
+
+        /* TABLE STYLES */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        thead {
+            background: var(--surface2);
+            border-bottom: 2px solid var(--border);
+        }
+
+        th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            color: var(--text2);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.75rem;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background var(--transition-normal);
+        }
+
+        tbody tr:hover {
+            background: rgba(255,214,10,0.02);
+        }
+
+        td {
+            padding: 1.25rem;
+            color: var(--text);
+        }
+
+        /* COLUMNAS ESPECIALES */
+        .col-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .col-icon.dev {
+            background: rgba(0, 217, 255, 0.1);
+            color: #00D9FF;
+        }
+
+        .col-icon.test {
+            background: rgba(255, 107, 107, 0.1);
+            color: #FF6B6B;
+        }
+
+        .col-icon.design {
+            background: rgba(139, 92, 246, 0.1);
+            color: #8B5CF6;
+        }
+
+        .col-icon.docs {
+            background: rgba(0, 245, 132, 0.1);
+            color: #00F584;
+        }
+
+        /* ESTADO BADGES */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-completed {
+            background: rgba(0, 245, 132, 0.1);
+            color: #00F584;
+            border: 1px solid rgba(0, 245, 132, 0.3);
+        }
+
+        .badge-pending {
+            background: rgba(255, 214, 10, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(255, 214, 10, 0.3);
+        }
+
+        .badge-in-progress {
+            background: rgba(0, 217, 255, 0.1);
+            color: #00D9FF;
+            border: 1px solid rgba(0, 217, 255, 0.3);
+        }
+
+        /* DURACIÓN Y COSTO */
+        .time-cost {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            font-family: var(--font-mono);
+        }
+
+        .time-cost span {
+            padding: 0.25rem 0.75rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: var(--radius-md);
+            font-size: 0.75rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .bitacora-stats {
+                gap: 1rem;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            th, td {
+                padding: 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                height: auto;
+                padding: 1rem;
+                gap: 1rem;
+            }
+
+            .nav {
+                width: 100%;
+                gap: 1rem;
+                overflow-x: auto;
+            }
+
+            .bitacora-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .bitacora-stats {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .export-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            table {
+                font-size: 0.75rem;
+            }
+
+            th, td {
+                padding: 0.5rem;
+            }
+        }
     </style>
 </head>
 <body>
+    <!-- HEADER -->
     <div class="header">
-        <div class="logo">📊 TRACKER v2</div>
+        <div class="logo">▼ TRACKER v2</div>
         <nav class="nav">
-            <span class="nav-link">Resumen</span>
-            <span class="nav-link">Finanzas</span>
-            <span class="nav-link">Proyectos</span>
-            <span class="nav-link">Actividad</span>
+            <span class="nav-link active">DASHBOARD</span>
+            <span class="nav-link">ANALYTICS</span>
+            <span class="nav-link">FINANZAS</span>
+            <span class="nav-link">ORGANIGRAMA</span>
+            <span class="nav-link">SOFTWARE & APIS</span>
+            <span class="nav-link">ENTRADAS</span>
+            <span class="nav-link">REPORTES</span>
+            <span class="nav-link">CRM</span>
         </nav>
     </div>
 
     <div class="container">
-        <h1 style="font-size: 2rem; margin-bottom: 2rem;">Dashboard</h1>
-        
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Dashboard</h1>
+        <p style="color: var(--text2); margin-bottom: 2rem;">Resumen ejecutivo de proyectos y actividad</p>
+
+        <!-- KPI CARDS -->
         <div class="grid-3">
             <div class="kpi-card">
                 <div class="kpi-number">42</div>
@@ -65,9 +358,145 @@
                 <canvas id="chart2"></canvas>
             </div>
         </div>
+
+        <!-- SECTION ENTRADAS -->
+        <section class="entradas-section">
+            <!-- HEADER BITACORA -->
+            <div class="bitacora-header">
+                <div class="bitacora-title">
+                    <div class="bitacora-icon">📋</div>
+                    <div class="bitacora-info">
+                        <h3>Bitácora de Entradas</h3>
+                        <p>Hoy 12/688 entradas</p>
+                    </div>
+                </div>
+
+                <div class="bitacora-stats">
+                    <div class="stat">
+                        <span class="stat-label">Registros</span>
+                        <span class="stat-value">12</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Duración</span>
+                        <span class="stat-value">7h 32m 45s</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Costo</span>
+                        <span class="stat-value">$35</span>
+                    </div>
+                    <button class="export-btn">
+                        ↓ Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">FECHA ▼</th>
+                            <th style="width: 80px;">HORA</th>
+                            <th>DESCRIPCIÓN</th>
+                            <th style="width: 110px;">CATEGORÍA</th>
+                            <th style="width: 100px;">PROJECT</th>
+                            <th style="width: 100px;">DURACIÓN</th>
+                            <th style="width: 80px;">COSTO</th>
+                            <th style="width: 120px;">ESTADO</th>
+                            <th style="width: 120px;">SOFTWARE</th>
+                            <th>POR QUÉ / PARA QUÉ / LOGRO</th>
+                            <th style="width: 60px;">OBS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2026-06-08</td>
+                            <td>17:00</td>
+                            <td>
+                                <span class="col-icon dev">👨‍💻</span>
+                                <div style="display: inline; margin-left: 0.5rem;">Apps: vscode 26min<br><span style="color: var(--text2); font-size: 0.8rem;">chrome:Settings - Privacy and security 4min · whatsapp 0min</span></div>
+                            </td>
+                            <td>DESARROLLO</td>
+                            <td>Victor IA</td>
+                            <td><span class="time-cost"><span>29m 30s</span></span></td>
+                            <td><span class="time-cost"><span>$0</span></span></td>
+                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
+                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | VERCEL</span></td>
+                            <td style="color: var(--text2);">-</td>
+                            <td style="color: var(--text2); font-size: 0.8rem;">Windy trackit · vscode 26min</td>
+                        </tr>
+                        <tr>
+                            <td>2026-06-08</td>
+                            <td>16:00</td>
+                            <td>
+                                <span class="col-icon test">🧪</span>
+                                <div style="display: inline; margin-left: 0.5rem;">Apps: vscode 23min<br><span style="color: var(--text2); font-size: 0.8rem;">· hubspot 13min · chrome:Editar Página | Sin título 5min</span></div>
+                            </td>
+                            <td>TESTING</td>
+                            <td>Victor IA</td>
+                            <td><span class="time-cost"><span>43m 55s</span></span></td>
+                            <td><span class="time-cost"><span>$10</span></span></td>
+                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
+                            <td><span style="background: rgba(255,107,107,0.1); color: #FF6B6B; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | HUBSPOT | FIGMA</span></td>
+                            <td style="color: var(--text2);">-</td>
+                            <td style="color: var(--text2); font-size: 0.8rem;">Windy trackit · vscode 23min</td>
+                        </tr>
+                        <tr>
+                            <td>2026-06-08</td>
+                            <td>15:00</td>
+                            <td>
+                                <span class="col-icon design">🎨</span>
+                                <div style="display: inline; margin-left: 0.5rem;">Apps: vscode 21min<br><span style="color: var(--text2); font-size: 0.8rem;">· hubspot 10min · chrome:Don't actos | Todos contactos 6min</span></div>
+                            </td>
+                            <td>DESIGN</td>
+                            <td>Victor IA</td>
+                            <td><span class="time-cost"><span>47m 45s</span></span></td>
+                            <td><span class="time-cost"><span>$4</span></span></td>
+                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
+                            <td><span style="background: rgba(139,92,246,0.1); color: #8B5CF6; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | FIGMA | VERCEL</span></td>
+                            <td style="color: var(--text2);">-</td>
+                            <td style="color: var(--text2); font-size: 0.8rem;">Windy trackit · vscode 21min</td>
+                        </tr>
+                        <tr>
+                            <td>2026-06-08</td>
+                            <td>14:00</td>
+                            <td>
+                                <span class="col-icon docs">📝</span>
+                                <div style="display: inline; margin-left: 0.5rem;">Documentation: Crear documentación de API<br><span style="color: var(--text2); font-size: 0.8rem;">Especificación técnica para endpoints REST</span></div>
+                            </td>
+                            <td>DOCS</td>
+                            <td>Victor IA</td>
+                            <td><span class="time-cost"><span>52m 15s</span></span></td>
+                            <td><span class="time-cost"><span>$8</span></span></td>
+                            <td><span class="badge badge-in-progress">⊙ EN PROGRESO</span></td>
+                            <td><span style="background: rgba(0,245,132,0.1); color: #00F584; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">NOTION | GITHUB</span></td>
+                            <td style="color: var(--text2);">-</td>
+                            <td style="color: var(--text2); font-size: 0.8rem;">API v2 completada</td>
+                        </tr>
+                        <tr>
+                            <td>2026-06-07</td>
+                            <td>18:30</td>
+                            <td>
+                                <span class="col-icon dev">👨‍💻</span>
+                                <div style="display: inline; margin-left: 0.5rem;">Apps: vscode 38min<br><span style="color: var(--text2); font-size: 0.8rem;">· chrome:Dashboard | Analytics 12min</span></div>
+                            </td>
+                            <td>DESARROLLO</td>
+                            <td>Costa Negra</td>
+                            <td><span class="time-cost"><span>58m 30s</span></span></td>
+                            <td><span class="time-cost"><span>$15</span></span></td>
+                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
+                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | CHROME</span></td>
+                            <td style="color: var(--text2);">-</td>
+                            <td style="color: var(--text2); font-size: 0.8rem;">Feature dashboard completada</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
     <script>
+        // Chart 1: Ingresos Mensual
         const ctx1 = document.getElementById('chart1').getContext('2d');
         new Chart(ctx1, {
             type: 'line',
@@ -78,12 +507,33 @@
                     data: [150, 200, 180, 250, 300, 350],
                     borderColor: '#FFD60A',
                     backgroundColor: 'rgba(255, 214, 10, 0.1)',
-                    tension: 0.4
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#FFD60A',
+                    pointBorderColor: '#000',
+                    pointBorderWidth: 2
                 }]
             },
-            options: { responsive: true, plugins: { legend: { display: false } } }
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#A0A09F' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#A0A09F' }
+                    }
+                }
+            }
         });
 
+        // Chart 2: Distribución por Proyecto
         const ctx2 = document.getElementById('chart2').getContext('2d');
         new Chart(ctx2, {
             type: 'doughnut',
@@ -91,10 +541,27 @@
                 labels: ['Website', 'App', 'Dashboard', 'Otros'],
                 datasets: [{
                     data: [30, 25, 25, 20],
-                    backgroundColor: ['#FFD60A', '#00D9FF', '#00F584', '#8B5CF6']
+                    backgroundColor: ['#FFD60A', '#00D9FF', '#00F584', '#8B5CF6'],
+                    borderColor: '#0A0A0A',
+                    borderWidth: 2
                 }]
             },
-            options: { responsive: true }
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: { color: '#EDEDEC' }
+                    }
+                }
+            }
+        });
+
+        // Nav Links Click Handler
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
         });
     </script>
 </body>
