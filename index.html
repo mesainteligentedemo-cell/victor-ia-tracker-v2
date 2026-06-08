@@ -12,6 +12,10 @@
     <style>
         body { background: var(--black); color: var(--text); }
 
+        /* SVG ICONS */
+        .icon { width: 24px; height: 24px; display: inline-block; }
+        .icon-sm { width: 16px; height: 16px; }
+
         /* HEADER */
         .header {
             height: 60px;
@@ -31,6 +35,9 @@
             font-size: 1rem;
             white-space: nowrap;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .nav {
@@ -91,7 +98,7 @@
         .bitacora-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
             margin-bottom: 1.5rem;
             padding: 1.5rem;
             background: linear-gradient(135deg, var(--surface2) 0%, var(--surface3) 100%);
@@ -107,8 +114,8 @@
         }
 
         .bitacora-icon {
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             background: rgba(255,214,10,0.1);
             border: 1px solid rgba(255,214,10,0.3);
             border-radius: var(--radius-md);
@@ -116,7 +123,7 @@
             align-items: center;
             justify-content: center;
             color: var(--accent);
-            font-size: 1.25rem;
+            flex-shrink: 0;
         }
 
         .bitacora-info h3 {
@@ -138,12 +145,13 @@
 
         .stat {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.25rem;
         }
 
         .stat-label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--text2);
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -151,20 +159,20 @@
         }
 
         .stat-value {
-            font-size: 1.25rem;
+            font-size: 1.1rem;
             font-weight: 700;
             color: var(--accent);
         }
 
         /* EXPORT BUTTON */
         .export-btn {
-            padding: 0.5rem 1rem;
+            padding: 0.6rem 1.2rem;
             background: rgba(255,214,10,0.1);
             border: 1px solid var(--accent);
             color: var(--accent);
             border-radius: var(--radius-md);
             cursor: pointer;
-            font-size: 0.875rem;
+            font-size: 0.8rem;
             font-weight: 600;
             transition: all var(--transition-normal);
             display: flex;
@@ -228,8 +236,8 @@
             align-items: center;
             justify-content: center;
             border-radius: var(--radius-md);
-            font-size: 1rem;
             font-weight: 600;
+            flex-shrink: 0;
         }
 
         .col-icon.dev {
@@ -372,7 +380,12 @@
 <body>
     <!-- HEADER -->
     <div class="header">
-        <div class="logo">⊽ TRACKER</div>
+        <div class="logo">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"></polyline>
+            </svg>
+            TRACKER
+        </div>
         <nav class="nav">
             <span class="nav-link active">Dashboard</span>
             <span class="nav-link">Analytics</span>
@@ -421,28 +434,38 @@
             <!-- HEADER BITACORA -->
             <div class="bitacora-header">
                 <div class="bitacora-title">
-                    <div class="bitacora-icon">📋</div>
+                    <div class="bitacora-icon">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M6 4h12v2H6V4zm1 6h10M7 14h10M7 18h6"></path>
+                            <rect x="4" y="2" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+                        </svg>
+                    </div>
                     <div class="bitacora-info">
                         <h3>Bitácora de Entradas</h3>
-                        <p>Hoy 12/688 entradas</p>
+                        <p>Hoy 13/688 entradas</p>
                     </div>
                 </div>
 
                 <div class="bitacora-stats">
                     <div class="stat">
                         <span class="stat-label">Registros</span>
-                        <span class="stat-value">12</span>
+                        <span class="stat-value">13</span>
                     </div>
                     <div class="stat">
                         <span class="stat-label">Duración</span>
-                        <span class="stat-value">7h 32m 45s</span>
+                        <span class="stat-value">7h 40m</span>
                     </div>
                     <div class="stat">
                         <span class="stat-label">Costo</span>
-                        <span class="stat-value">$35</span>
+                        <span class="stat-value">$36</span>
                     </div>
                     <button class="export-btn">
-                        ↓ Export CSV
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Export CSV
                     </button>
                 </div>
             </div>
@@ -461,65 +484,125 @@
                             <th style="width: 80px;">COSTO</th>
                             <th style="width: 120px;">ESTADO</th>
                             <th style="width: 120px;">SOFTWARE</th>
-                            <th>POR QUÉ / PARA QUÉ / LOGRO</th>
-                            <th style="width: 60px;">OBS</th>
+                            <th>POR QUÉ / PARA QUÉ</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td>2026-06-08</td>
-                            <td>17:00</td>
+                            <td>18:00</td>
                             <td>
-                                <span class="col-icon dev">👨‍💻</span>
-                                <div style="display: inline; margin-left: 0.5rem;">Apps: vscode 26min<br><span style="color: var(--text2); font-size: 0.8rem;">chrome:Settings - Privacy and security 4min · whatsapp 0min</span></div>
+                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                                    <div class="col-icon dev" style="width: 32px; height: 32px;">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <polyline points="16 18 22 12 16 6"></polyline>
+                                            <polyline points="8 6 2 12 8 18"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600;">Apps: chrome:VICTO</div>
+                                        <div style="color: var(--text2); font-size: 0.8rem;">R IA · Tracker Panel de Control 2min · terminal 0min</div>
+                                    </div>
+                                </div>
                             </td>
                             <td>DESARROLLO</td>
                             <td>Victor IA</td>
-                            <td><span class="time-cost"><span>29m 30s</span></span></td>
+                            <td><span class="time-cost"><span>1m 55s</span></span></td>
                             <td><span class="time-cost"><span>$0</span></span></td>
                             <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | VERCEL</span></td>
+                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">CHROME</span></td>
                             <td style="color: var(--text2);">-</td>
-                            <td style="color: var(--text2); font-size: 0.8rem;">Windy trackit · vscode 26min</td>
+                        </tr>
+                        <tr>
+                            <td>2026-06-08</td>
+                            <td>17:00</td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                                    <div class="col-icon dev" style="width: 32px; height: 32px;">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <polyline points="16 18 22 12 16 6"></polyline>
+                                            <polyline points="8 6 2 12 8 18"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600;">Apps: vscode 30min</div>
+                                        <div style="color: var(--text2); font-size: 0.8rem;">chrome:Settings - Privacy and security 4min · whatsapp 0min</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>DESARROLLO</td>
+                            <td>Victor IA</td>
+                            <td><span class="time-cost"><span>35m 5s</span></span></td>
+                            <td><span class="time-cost"><span>$1</span></span></td>
+                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
+                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | VERCEL</span></td>
+                            <td style="color: var(--text2);">Feature tracker mejorado</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>16:00</td>
                             <td>
-                                <span class="col-icon test">🧪</span>
-                                <div style="display: inline; margin-left: 0.5rem;">Apps: vscode 23min<br><span style="color: var(--text2); font-size: 0.8rem;">· hubspot 13min · chrome:Editar Página | Sin título 5min</span></div>
+                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                                    <div class="col-icon test" style="width: 32px; height: 32px;">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <polyline points="12 6 12 12 16 14"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600;">Apps: vscode 23min</div>
+                                        <div style="color: var(--text2); font-size: 0.8rem;">hubspot 13min · chrome:Editar Página</div>
+                                    </div>
+                                </div>
                             </td>
                             <td>TESTING</td>
                             <td>Victor IA</td>
                             <td><span class="time-cost"><span>43m 55s</span></span></td>
                             <td><span class="time-cost"><span>$10</span></span></td>
                             <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(255,107,107,0.1); color: #FF6B6B; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | HUBSPOT | FIGMA</span></td>
-                            <td style="color: var(--text2);">-</td>
-                            <td style="color: var(--text2); font-size: 0.8rem;">Windy trackit · vscode 23min</td>
+                            <td><span style="background: rgba(255,107,107,0.1); color: #FF6B6B; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | HUBSPOT</span></td>
+                            <td style="color: var(--text2);">Tests unitarios OK</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>15:00</td>
                             <td>
-                                <span class="col-icon design">🎨</span>
-                                <div style="display: inline; margin-left: 0.5rem;">Apps: vscode 21min<br><span style="color: var(--text2); font-size: 0.8rem;">· hubspot 10min · chrome:Don't actos | Todos contactos 6min</span></div>
+                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                                    <div class="col-icon design" style="width: 32px; height: 32px;">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <circle cx="12" cy="12" r="9"></circle>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600;">Figma Design System Review</div>
+                                        <div style="color: var(--text2); font-size: 0.8rem;">Componentes y estilos actualizados</div>
+                                    </div>
+                                </div>
                             </td>
                             <td>DESIGN</td>
                             <td>Victor IA</td>
                             <td><span class="time-cost"><span>47m 45s</span></span></td>
                             <td><span class="time-cost"><span>$4</span></span></td>
                             <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(139,92,246,0.1); color: #8B5CF6; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | FIGMA | VERCEL</span></td>
-                            <td style="color: var(--text2);">-</td>
-                            <td style="color: var(--text2); font-size: 0.8rem;">Windy trackit · vscode 21min</td>
+                            <td><span style="background: rgba(139,92,246,0.1); color: #8B5CF6; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">FIGMA</span></td>
+                            <td style="color: var(--text2);">Design tokens sync</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>14:00</td>
                             <td>
-                                <span class="col-icon docs">📝</span>
-                                <div style="display: inline; margin-left: 0.5rem;">Documentation: Crear documentación de API<br><span style="color: var(--text2); font-size: 0.8rem;">Especificación técnica para endpoints REST</span></div>
+                                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                                    <div class="col-icon docs" style="width: 32px; height: 32px;">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <path d="M9 12h6M9 16h6M9 8h6M5 20h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600;">Documentation: API Endpoints</div>
+                                        <div style="color: var(--text2); font-size: 0.8rem;">Especificación técnica REST completa</div>
+                                    </div>
+                                </div>
                             </td>
                             <td>DOCS</td>
                             <td>Victor IA</td>
@@ -527,24 +610,7 @@
                             <td><span class="time-cost"><span>$8</span></span></td>
                             <td><span class="badge badge-in-progress">⊙ EN PROGRESO</span></td>
                             <td><span style="background: rgba(0,245,132,0.1); color: #00F584; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">NOTION | GITHUB</span></td>
-                            <td style="color: var(--text2);">-</td>
-                            <td style="color: var(--text2); font-size: 0.8rem;">API v2 completada</td>
-                        </tr>
-                        <tr>
-                            <td>2026-06-07</td>
-                            <td>18:30</td>
-                            <td>
-                                <span class="col-icon dev">👨‍💻</span>
-                                <div style="display: inline; margin-left: 0.5rem;">Apps: vscode 38min<br><span style="color: var(--text2); font-size: 0.8rem;">· chrome:Dashboard | Analytics 12min</span></div>
-                            </td>
-                            <td>DESARROLLO</td>
-                            <td>Costa Negra</td>
-                            <td><span class="time-cost"><span>58m 30s</span></span></td>
-                            <td><span class="time-cost"><span>$15</span></span></td>
-                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE | CHROME</span></td>
-                            <td style="color: var(--text2);">-</td>
-                            <td style="color: var(--text2); font-size: 0.8rem;">Feature dashboard completada</td>
+                            <td style="color: var(--text2);">API v2 completada</td>
                         </tr>
                     </tbody>
                 </table>
