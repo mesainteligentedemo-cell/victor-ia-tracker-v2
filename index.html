@@ -3,461 +3,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Victor IA Tracker v2 — Dashboard</title>
+    <title>Victor IA Tracker v2</title>
     <link rel="stylesheet" href="design-system.css">
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
     <style>
         body { background: var(--black); color: var(--text); }
-
-        /* SVG ICONS */
-        .icon { width: 24px; height: 24px; display: inline-block; }
-        .icon-sm { width: 16px; height: 16px; }
-
-        /* HEADER */
-        .header {
-            height: 60px;
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            padding: 0 2rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            gap: 1.5rem;
-        }
-
-        .logo {
-            font-weight: 700;
-            font-size: 1rem;
-            white-space: nowrap;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .nav {
-            display: flex;
-            gap: 1.5rem;
-            flex: 1;
-            overflow-x: auto;
-            align-items: center;
-        }
-
-        .nav::-webkit-scrollbar {
-            height: 4px;
-        }
-
-        .nav::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .nav::-webkit-scrollbar-thumb {
-            background: var(--border);
-            border-radius: 2px;
-        }
-
-        .nav-link {
-            color: var(--text2);
-            cursor: pointer;
-            transition: color var(--transition-normal);
-            font-size: 0.8rem;
-            font-weight: 500;
-            white-space: nowrap;
-            flex-shrink: 0;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .nav-link:hover, .nav-link.active {
-            color: var(--accent);
-        }
-
-        /* CONTAINER */
+        .header { height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 2rem; position: sticky; top: 0; z-index: 100; }
+        .logo { font-weight: 700; font-size: 1rem; }
+        .nav { display: flex; gap: 1.5rem; flex: 1; overflow-x: auto; align-items: center; }
+        .nav-link { color: var(--text2); cursor: pointer; font-size: 0.8rem; font-weight: 500; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.05em; }
+        .nav-link:hover, .nav-link.active { color: var(--accent); }
         .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
-
-        /* KPI CARDS */
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
-        .kpi-card { background: var(--surface); border: 1px solid var(--border); padding: 1.5rem; border-radius: var(--radius-lg); transition: all var(--transition-normal); }
-        .kpi-card:hover { border-color: var(--accent); box-shadow: 0 0 20px rgba(255,214,10,0.1); }
+        .kpi-card { background: var(--surface); border: 1px solid var(--border); padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 1.5rem; }
         .kpi-number { font-size: 2.5rem; font-weight: 900; color: var(--text); }
-        .kpi-label { font-size: 0.875rem; color: var(--text2); margin-top: 0.5rem; font-weight: 500; }
-        .kpi-change { color: #00F584; font-size: 0.875rem; margin-top: 0.5rem; }
+        .kpi-label { font-size: 0.875rem; color: var(--text2); margin-top: 0.5rem; }
 
-        /* CHART CARDS */
-        .chart-card { background: var(--surface); border: 1px solid var(--border); padding: 1.5rem; border-radius: var(--radius-lg); grid-column: span 2; }
-        @media (max-width: 768px) { .chart-card { grid-column: span 1; } }
+        /* BITACORA */
+        .bitacora-header { background: linear-gradient(135deg, var(--surface2) 0%, var(--surface3) 100%); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .bitacora-title h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .bitacora-title p { font-size: 0.875rem; color: var(--text2); }
+        .bitacora-stats { display: flex; gap: 2rem; align-items: center; }
+        .stat { display: flex; flex-direction: column; gap: 0.25rem; }
+        .stat-label { font-size: 0.7rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+        .stat-value { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+        .export-btn { padding: 0.6rem 1.2rem; background: rgba(255,214,10,0.1); border: 1px solid var(--accent); color: var(--accent); border-radius: var(--radius-md); cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all var(--transition-normal); }
+        .export-btn:hover { background: var(--accent); color: var(--black); box-shadow: 0 0 20px rgba(255,214,10,0.3); }
 
-        /* SECTION ENTRADAS */
-        .entradas-section { margin-top: 4rem; }
+        /* TABLE */
+        .table-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        thead { background: var(--surface2); border-bottom: 2px solid var(--border); }
+        th { padding: 0.875rem 1rem; text-align: left; color: var(--text2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.7rem; }
+        tbody tr { border-bottom: 1px solid var(--border); }
+        tbody tr:hover { background: rgba(255,214,10,0.02); }
+        td { padding: 0.75rem 1rem; color: var(--text); }
 
-        .bitacora-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-            padding: 1.5rem;
-            background: linear-gradient(135deg, var(--surface2) 0%, var(--surface3) 100%);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            border-left: 3px solid var(--accent);
-        }
+        .badge { display: inline-block; padding: 0.4rem 0.8rem; border-radius: var(--radius-full); font-weight: 600; font-size: 0.7rem; text-transform: uppercase; }
+        .badge-ok { background: rgba(0, 245, 132, 0.1); color: #00F584; border: 1px solid rgba(0, 245, 132, 0.3); }
+        .badge-progress { background: rgba(0, 217, 255, 0.1); color: #00D9FF; border: 1px solid rgba(0, 217, 255, 0.3); }
 
-        .bitacora-title {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
+        .icon-cell { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--radius-md); margin-right: 0.5rem; font-weight: 600; }
+        .icon-dev { background: rgba(0, 217, 255, 0.1); color: #00D9FF; }
+        .icon-test { background: rgba(255, 107, 107, 0.1); color: #FF6B6B; }
+        .icon-design { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+        .icon-docs { background: rgba(0, 245, 132, 0.1); color: #00F584; }
 
-        .bitacora-icon {
-            width: 50px;
-            height: 50px;
-            background: rgba(255,214,10,0.1);
-            border: 1px solid rgba(255,214,10,0.3);
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent);
-            flex-shrink: 0;
-        }
+        .time-cost { background: rgba(255,255,255,0.05); padding: 0.25rem 0.75rem; border-radius: var(--radius-md); font-size: 0.75rem; font-family: monospace; display: inline-block; }
 
-        .bitacora-info h3 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-        }
-
-        .bitacora-info p {
-            font-size: 0.875rem;
-            color: var(--text2);
-        }
-
-        .bitacora-stats {
-            display: flex;
-            gap: 2rem;
-            align-items: center;
-        }
-
-        .stat {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.25rem;
-        }
-
-        .stat-label {
-            font-size: 0.7rem;
-            color: var(--text2);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            font-weight: 600;
-        }
-
-        .stat-value {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--accent);
-        }
-
-        /* EXPORT BUTTON */
-        .export-btn {
-            padding: 0.6rem 1.2rem;
-            background: rgba(255,214,10,0.1);
-            border: 1px solid var(--accent);
-            color: var(--accent);
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 600;
-            transition: all var(--transition-normal);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .export-btn:hover {
-            background: var(--accent);
-            color: var(--black);
-            box-shadow: 0 0 20px rgba(255,214,10,0.3);
-        }
-
-        /* TABLE STYLES */
-        .table-wrapper {
-            overflow-x: auto;
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-
-        thead {
-            background: var(--surface2);
-            border-bottom: 2px solid var(--border);
-            position: sticky;
-            top: 0;
-        }
-
-        th {
-            padding: 0.875rem 1rem;
-            text-align: left;
-            color: var(--text2);
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            font-size: 0.7rem;
-        }
-
-        tbody tr {
-            border-bottom: 1px solid var(--border);
-            transition: background var(--transition-fast);
-        }
-
-        tbody tr:hover {
-            background: rgba(255,214,10,0.02);
-        }
-
-        td {
-            padding: 0.625rem 0.875rem;
-            color: var(--text);
-            white-space: nowrap;
-        }
-
-        td:nth-child(3) {
-            white-space: normal;
-            max-width: 220px;
-        }
-
-        /* COLUMNAS ESPECIALES */
-        .col-icon {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: var(--radius-md);
-            font-weight: 600;
-            flex-shrink: 0;
-        }
-
-        .col-icon.dev {
-            background: rgba(0, 217, 255, 0.1);
-            color: #00D9FF;
-        }
-
-        .col-icon.test {
-            background: rgba(255, 107, 107, 0.1);
-            color: #FF6B6B;
-        }
-
-        .col-icon.design {
-            background: rgba(139, 92, 246, 0.1);
-            color: #8B5CF6;
-        }
-
-        .col-icon.docs {
-            background: rgba(0, 245, 132, 0.1);
-            color: #00F584;
-        }
-
-        /* ESTADO BADGES */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            border-radius: var(--radius-full);
-            font-weight: 600;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .badge-completed {
-            background: rgba(0, 245, 132, 0.1);
-            color: #00F584;
-            border: 1px solid rgba(0, 245, 132, 0.3);
-        }
-
-        .badge-pending {
-            background: rgba(255, 214, 10, 0.1);
-            color: var(--accent);
-            border: 1px solid rgba(255, 214, 10, 0.3);
-        }
-
-        .badge-in-progress {
-            background: rgba(0, 217, 255, 0.1);
-            color: #00D9FF;
-            border: 1px solid rgba(0, 217, 255, 0.3);
-        }
-
-        /* DURACIÓN Y COSTO */
-        .time-cost {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-            font-family: var(--font-mono);
-        }
-
-        .time-cost span {
-            padding: 0.25rem 0.75rem;
-            background: rgba(255,255,255,0.05);
-            border-radius: var(--radius-md);
-            font-size: 0.75rem;
-        }
-
-        /* RESPONSIVE */
         @media (max-width: 1024px) {
-            .bitacora-stats {
-                gap: 1rem;
-            }
-
-            table {
-                font-size: 0.8rem;
-            }
-
-            th, td {
-                padding: 0.75rem;
-            }
-
-            .nav {
-                gap: 1rem;
-            }
-
-            .nav-link {
-                font-size: 0.75rem;
-            }
+            table { font-size: 0.75rem; }
+            td, th { padding: 0.65rem 0.85rem; }
         }
 
         @media (max-width: 768px) {
-            .header {
-                padding: 0 1rem;
-                gap: 1rem;
-            }
-
-            .logo {
-                font-size: 0.9rem;
-            }
-
-            .nav {
-                gap: 0.75rem;
-            }
-
-            .nav-link {
-                font-size: 0.7rem;
-            }
-
-            .bitacora-header {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .bitacora-stats {
-                width: 100%;
-                flex-wrap: wrap;
-                gap: 1rem;
-            }
-
-            .export-btn {
-                width: 100%;
-                justify-content: center;
-            }
-
-            table {
-                font-size: 0.7rem;
-            }
-
-            th, td {
-                padding: 0.5rem 0.625rem;
-            }
-
-            .container {
-                padding: 1rem;
-            }
-
-            th {
-                font-size: 0.65rem;
-            }
+            .container { padding: 1rem; }
+            .bitacora-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+            .bitacora-stats { width: 100%; flex-wrap: wrap; gap: 1rem; }
+            .export-btn { width: 100%; }
+            table { font-size: 0.7rem; }
+            td, th { padding: 0.5rem 0.625rem; }
         }
     </style>
 </head>
 <body>
-    <!-- HEADER -->
     <div class="header">
-        <div class="logo">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"></polyline>
-            </svg>
-            TRACKER
-        </div>
+        <div class="logo">⊽ TRACKER v2</div>
         <nav class="nav">
             <span class="nav-link active">Dashboard</span>
             <span class="nav-link">Analytics</span>
             <span class="nav-link">Finanzas</span>
-            <span class="nav-link">Organigrama</span>
-            <span class="nav-link">Software</span>
             <span class="nav-link">Entradas</span>
             <span class="nav-link">Reportes</span>
-            <span class="nav-link">CRM</span>
         </nav>
     </div>
 
     <div class="container">
         <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Dashboard</h1>
-        <p style="color: var(--text2); margin-bottom: 2rem;">Resumen ejecutivo de proyectos y actividad</p>
+        <p style="color: var(--text2); margin-bottom: 2rem;">Resumen de actividad y proyectos</p>
 
-        <!-- KPI CARDS -->
-        <div class="grid-3">
-            <div class="kpi-card">
-                <div class="kpi-number">42</div>
-                <div class="kpi-label">Proyectos Activos</div>
-                <div class="kpi-change">↑ 12% vs mes anterior</div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-number">$1.2M</div>
-                <div class="kpi-label">Ingresos Generados</div>
-                <div class="kpi-change">↑ 28% vs mes anterior</div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-number">94%</div>
-                <div class="kpi-label">Eficiencia Equipo</div>
-                <div class="kpi-change">↑ 5% vs mes anterior</div>
-            </div>
-            <div class="chart-card">
-                <h3 style="margin-bottom: 1rem;">Ingresos Mensual</h3>
-                <canvas id="chart1"></canvas>
-            </div>
-            <div class="chart-card">
-                <h3 style="margin-bottom: 1rem;">Distribución por Proyecto</h3>
-                <canvas id="chart2"></canvas>
-            </div>
+        <div class="kpi-card">
+            <div class="kpi-number">42</div>
+            <div class="kpi-label">Proyectos Activos</div>
         </div>
 
-        <!-- SECTION ENTRADAS -->
-        <section class="entradas-section">
-            <!-- HEADER BITACORA -->
+        <section style="margin-top: 4rem;">
             <div class="bitacora-header">
                 <div class="bitacora-title">
-                    <div class="bitacora-icon">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                            <path d="M6 4h12v2H6V4zm1 6h10M7 14h10M7 18h6"></path>
-                            <rect x="4" y="2" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
-                        </svg>
-                    </div>
-                    <div class="bitacora-info">
-                        <h3>Bitácora de Entradas</h3>
-                        <p>Hoy 13/688 entradas</p>
-                    </div>
+                    <h3>Bitácora de Entradas</h3>
+                    <p>Hoy 13/688 entradas</p>
                 </div>
-
                 <div class="bitacora-stats">
                     <div class="stat">
                         <span class="stat-label">Registros</span>
@@ -471,218 +104,91 @@
                         <span class="stat-label">Costo</span>
                         <span class="stat-value">$36</span>
                     </div>
-                    <button class="export-btn">
-                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                        </svg>
-                        Export CSV
-                    </button>
+                    <button class="export-btn">↓ Export CSV</button>
                 </div>
             </div>
 
-            <!-- TABLE -->
             <div class="table-wrapper">
                 <table>
                     <thead>
                         <tr>
-                            <th style="width: 100px;">FECHA ▼</th>
-                            <th style="width: 80px;">HORA</th>
+                            <th>FECHA ▼</th>
+                            <th>HORA</th>
                             <th>DESCRIPCIÓN</th>
-                            <th style="width: 110px;">CATEGORÍA</th>
-                            <th style="width: 100px;">PROJECT</th>
-                            <th style="width: 100px;">DURACIÓN</th>
-                            <th style="width: 80px;">COSTO</th>
-                            <th style="width: 120px;">ESTADO</th>
-                            <th style="width: 120px;">SOFTWARE</th>
-                            <th>POR QUÉ / PARA QUÉ</th>
+                            <th>CATEGORÍA</th>
+                            <th>PROJECT</th>
+                            <th>DURACIÓN</th>
+                            <th>COSTO</th>
+                            <th>ESTADO</th>
+                            <th>SOFTWARE</th>
+                            <th>PROPÓSITO</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td>2026-06-08</td>
                             <td>18:00</td>
-                            <td style="display: flex; gap: 0.5rem; align-items: center;">
-                                <div class="col-icon dev" style="width: 28px; height: 28px; flex-shrink: 0;">
-                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <polyline points="16 18 22 12 16 6"></polyline>
-                                        <polyline points="8 6 2 12 8 18"></polyline>
-                                    </svg>
-                                </div>
-                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                    <div style="font-weight: 600; font-size: 0.85rem;">Chrome Tracker</div>
-                                </div>
-                            </td>
+                            <td><span class="icon-cell icon-dev">&lt;&gt;</span>Chrome Tracker</td>
                             <td>DESARROLLO</td>
                             <td>Victor IA</td>
-                            <td><span class="time-cost"><span>1m 55s</span></span></td>
-                            <td><span class="time-cost"><span>$0</span></span></td>
-                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">CHROME</span></td>
-                            <td style="color: var(--text2);">-</td>
+                            <td><span class="time-cost">1m 55s</span></td>
+                            <td><span class="time-cost">$0</span></td>
+                            <td><span class="badge badge-ok">✓ COMPLETADO</span></td>
+                            <td>CHROME</td>
+                            <td>-</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>17:00</td>
-                            <td style="display: flex; gap: 0.5rem; align-items: center;">
-                                <div class="col-icon dev" style="width: 28px; height: 28px; flex-shrink: 0;">
-                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <polyline points="16 18 22 12 16 6"></polyline>
-                                        <polyline points="8 6 2 12 8 18"></polyline>
-                                    </svg>
-                                </div>
-                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                    <div style="font-weight: 600; font-size: 0.85rem;">VSCode 30min</div>
-                                </div>
-                            </td>
+                            <td><span class="icon-cell icon-dev">&lt;&gt;</span>VSCode 30min</td>
                             <td>DESARROLLO</td>
                             <td>Victor IA</td>
-                            <td><span class="time-cost"><span>35m 5s</span></span></td>
-                            <td><span class="time-cost"><span>$1</span></span></td>
-                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(0,217,255,0.1); color: #00D9FF; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE</span></td>
-                            <td style="color: var(--text2);">Feature tracker</td>
+                            <td><span class="time-cost">35m 5s</span></td>
+                            <td><span class="time-cost">$1</span></td>
+                            <td><span class="badge badge-ok">✓ COMPLETADO</span></td>
+                            <td>VS CODE</td>
+                            <td>Feature mejorado</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>16:00</td>
-                            <td style="display: flex; gap: 0.5rem; align-items: center;">
-                                <div class="col-icon test" style="width: 28px; height: 28px; flex-shrink: 0;">
-                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <polyline points="12 6 12 12 16 14"></polyline>
-                                    </svg>
-                                </div>
-                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                    <div style="font-weight: 600; font-size: 0.85rem;">Testing VSCode</div>
-                                </div>
-                            </td>
+                            <td><span class="icon-cell icon-test">◉</span>Testing VSCode</td>
                             <td>TESTING</td>
                             <td>Victor IA</td>
-                            <td><span class="time-cost"><span>43m 55s</span></span></td>
-                            <td><span class="time-cost"><span>$10</span></span></td>
-                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(255,107,107,0.1); color: #FF6B6B; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">VS CODE</span></td>
-                            <td style="color: var(--text2);">Tests OK</td>
+                            <td><span class="time-cost">43m 55s</span></td>
+                            <td><span class="time-cost">$10</span></td>
+                            <td><span class="badge badge-ok">✓ COMPLETADO</span></td>
+                            <td>VS CODE</td>
+                            <td>Tests OK</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>15:00</td>
-                            <td style="display: flex; gap: 0.5rem; align-items: center;">
-                                <div class="col-icon design" style="width: 28px; height: 28px; flex-shrink: 0;">
-                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <circle cx="12" cy="12" r="9"></circle>
-                                        <circle cx="12" cy="12" r="3"></circle>
-                                    </svg>
-                                </div>
-                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                    <div style="font-weight: 600; font-size: 0.85rem;">Figma Design Review</div>
-                                </div>
-                            </td>
+                            <td><span class="icon-cell icon-design">◎</span>Figma Design</td>
                             <td>DESIGN</td>
                             <td>Victor IA</td>
-                            <td><span class="time-cost"><span>47m 45s</span></span></td>
-                            <td><span class="time-cost"><span>$4</span></span></td>
-                            <td><span class="badge badge-completed">✓ COMPLETADO</span></td>
-                            <td><span style="background: rgba(139,92,246,0.1); color: #8B5CF6; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">FIGMA</span></td>
-                            <td style="color: var(--text2);">Design sync</td>
+                            <td><span class="time-cost">47m 45s</span></td>
+                            <td><span class="time-cost">$4</span></td>
+                            <td><span class="badge badge-ok">✓ COMPLETADO</span></td>
+                            <td>FIGMA</td>
+                            <td>Design sync</td>
                         </tr>
                         <tr>
                             <td>2026-06-08</td>
                             <td>14:00</td>
-                            <td style="display: flex; gap: 0.5rem; align-items: center;">
-                                <div class="col-icon docs" style="width: 28px; height: 28px; flex-shrink: 0;">
-                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <path d="M9 12h6M9 16h6M9 8h6M5 20h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"></path>
-                                    </svg>
-                                </div>
-                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                    <div style="font-weight: 600; font-size: 0.85rem;">API Documentation</div>
-                                </div>
-                            </td>
+                            <td><span class="icon-cell icon-docs">📄</span>API Docs</td>
                             <td>DOCS</td>
                             <td>Victor IA</td>
-                            <td><span class="time-cost"><span>52m 15s</span></span></td>
-                            <td><span class="time-cost"><span>$8</span></span></td>
-                            <td><span class="badge badge-in-progress">⊙ EN PROGRESO</span></td>
-                            <td><span style="background: rgba(0,245,132,0.1); color: #00F584; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">NOTION</span></td>
-                            <td style="color: var(--text2);">API v2 done</td>
+                            <td><span class="time-cost">52m 15s</span></td>
+                            <td><span class="time-cost">$8</span></td>
+                            <td><span class="badge badge-progress">⊙ EN PROGRESO</span></td>
+                            <td>NOTION</td>
+                            <td>API v2 ready</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </section>
     </div>
-
-    <script>
-        // Chart 1: Ingresos Mensual
-        const ctx1 = document.getElementById('chart1').getContext('2d');
-        new Chart(ctx1, {
-            type: 'line',
-            data: {
-                labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
-                datasets: [{
-                    label: 'Ingresos ($1000s)',
-                    data: [150, 200, 180, 250, 300, 350],
-                    borderColor: '#FFD60A',
-                    backgroundColor: 'rgba(255, 214, 10, 0.1)',
-                    tension: 0.4,
-                    borderWidth: 2,
-                    pointRadius: 4,
-                    pointBackgroundColor: '#FFD60A',
-                    pointBorderColor: '#000',
-                    pointBorderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    y: {
-                        grid: { color: 'rgba(255,255,255,0.05)' },
-                        ticks: { color: '#A0A09F' }
-                    },
-                    x: {
-                        grid: { display: false },
-                        ticks: { color: '#A0A09F' }
-                    }
-                }
-            }
-        });
-
-        // Chart 2: Distribución por Proyecto
-        const ctx2 = document.getElementById('chart2').getContext('2d');
-        new Chart(ctx2, {
-            type: 'doughnut',
-            data: {
-                labels: ['Website', 'App', 'Dashboard', 'Otros'],
-                datasets: [{
-                    data: [30, 25, 25, 20],
-                    backgroundColor: ['#FFD60A', '#00D9FF', '#00F584', '#8B5CF6'],
-                    borderColor: '#0A0A0A',
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        labels: { color: '#EDEDEC' }
-                    }
-                }
-            }
-        });
-
-        // Nav Links Click Handler
-        document.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', function() {
-                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-    </script>
 </body>
 </html>
