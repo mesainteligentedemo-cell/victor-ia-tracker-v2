@@ -3,641 +3,834 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Victor IA Tracker v2</title>
-    <link rel="stylesheet" href="design-system.css">
+    <title>Victor IA Tracker - GRAPHIFY Dashboard</title>
     <style>
-        body { background: var(--black); color: var(--text); margin: 0; padding: 0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0e1a;
+            color: #e0e6ff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
 
-        /* HEADER */
-        .header {
-            height: 56px;
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            padding: 0 1rem;
-            position: sticky;
+        /* CANVAS 3D */
+        #canvas {
+            position: fixed;
             top: 0;
-            z-index: 100;
-            gap: 1rem;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
         }
 
-        .logo {
-            font-weight: 700;
-            font-size: 0.95rem;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .nav {
+        /* OVERLAY UI */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
             display: flex;
-            gap: 1.5rem;
-            flex: 1;
-            overflow-x: auto;
-            align-items: center;
+            flex-direction: column;
         }
 
-        .nav::-webkit-scrollbar { height: 3px; }
-        .nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-        .nav-link {
-            color: var(--text2);
-            cursor: pointer;
-            font-size: 0.75rem;
-            font-weight: 600;
-            white-space: nowrap;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            transition: color var(--transition-normal);
-        }
-
-        .nav-link:hover, .nav-link.active { color: var(--accent); }
-
-        /* CONTAINER */
-        .container { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
-
-        h1 { font-size: 1.75rem; margin-bottom: 0.25rem; font-weight: 800; }
-        .subtitle { color: var(--text2); font-size: 0.9rem; margin-bottom: 2rem; }
-
-        /* BITACORA HEADER */
-        .bitacora-section { margin-top: 2rem; }
-
-        .bitacora-header {
-            background: linear-gradient(135deg, var(--surface2) 0%, var(--surface3) 100%);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--accent);
-            padding: 1.25rem;
-            border-radius: var(--radius-lg);
-            margin-bottom: 1rem;
-        }
-
-        .bitacora-content {
+        /* HEADER HUD */
+        .hud-header {
+            pointer-events: auto;
+            background: linear-gradient(180deg, rgba(10, 14, 26, 0.95) 0%, rgba(10, 14, 26, 0.7) 100%);
+            border-bottom: 1px solid rgba(255, 214, 10, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 2rem;
         }
 
-        .bitacora-title h3 {
-            font-size: 1.15rem;
-            font-weight: 700;
-            margin: 0 0 0.25rem 0;
+        .hud-logo {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            background: linear-gradient(135deg, #ffd60a 0%, #ffd60a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            white-space: nowrap;
         }
 
-        .bitacora-title p {
-            font-size: 0.8rem;
-            color: var(--text2);
-            margin: 0;
+        .hud-title {
+            flex: 1;
+            text-align: center;
         }
 
-        .bitacora-stats {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
+        .hud-title h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
         }
 
-        .stat {
-            display: flex;
-            flex-direction: column;
-            gap: 0.2rem;
-        }
-
-        .stat-label {
-            font-size: 0.65rem;
-            color: var(--text2);
+        .hud-title p {
+            font-size: 0.75rem;
+            color: #a0a6c0;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            font-weight: 700;
         }
 
-        .stat-value {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--accent);
+        .hud-controls {
+            pointer-events: auto;
+            display: flex;
+            gap: 1rem;
         }
 
-        .export-btn {
+        .hud-btn {
+            background: rgba(255, 214, 10, 0.1);
+            border: 1px solid rgba(255, 214, 10, 0.3);
+            color: #ffd60a;
             padding: 0.5rem 1rem;
-            background: rgba(255,214,10,0.1);
-            border: 1px solid var(--accent);
-            color: var(--accent);
-            border-radius: var(--radius-md);
+            border-radius: 4px;
             cursor: pointer;
             font-size: 0.75rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            transition: all var(--transition-normal);
-            white-space: nowrap;
+            letter-spacing: 0.03em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .export-btn:hover {
-            background: var(--accent);
-            color: var(--black);
+        .hud-btn:hover {
+            background: rgba(255, 214, 10, 0.2);
+            border-color: rgba(255, 214, 10, 0.5);
+            box-shadow: 0 0 20px rgba(255, 214, 10, 0.3);
+            transform: translateY(-2px);
         }
 
-        /* DESKTOP TABLE */
-        .table-wrapper {
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
+        .hud-btn.active {
+            background: #ffd60a;
+            color: #0a0e1a;
+        }
+
+        /* SIDEBAR STATS */
+        .sidebar-stats {
+            pointer-events: auto;
+            position: fixed;
+            right: 1.5rem;
+            top: 100px;
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 20;
+        }
+
+        .stat-card {
+            background: rgba(10, 14, 26, 0.85);
+            border: 1px solid rgba(255, 214, 10, 0.1);
+            border-left: 3px solid #ffd60a;
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            border-radius: 8px;
+            position: relative;
             overflow: hidden;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.8rem;
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255, 214, 10, 0.3) 0%, transparent 100%);
         }
 
-        thead {
-            background: var(--surface2);
-            border-bottom: 2px solid var(--border);
-        }
-
-        th {
-            padding: 0.85rem;
-            text-align: left;
-            color: var(--text2);
-            font-weight: 700;
+        .stat-label {
+            font-size: 0.7rem;
+            color: #a0a6c0;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            font-size: 0.7rem;
-        }
-
-        tbody tr {
-            border-bottom: 1px solid var(--border);
-            transition: background var(--transition-fast);
-        }
-
-        tbody tr:hover { background: rgba(255,214,10,0.02); }
-
-        td {
-            padding: 0.85rem;
-            color: var(--text);
-        }
-
-        .icon-dev { color: #00D9FF; font-weight: 700; }
-        .icon-test { color: #FF6B6B; font-weight: 700; }
-        .icon-design { color: #8B5CF6; font-weight: 700; }
-        .icon-docs { color: #00F584; font-weight: 700; }
-
-        .badge {
-            display: inline-block;
-            padding: 0.35rem 0.75rem;
-            border-radius: var(--radius-full);
             font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: #ffd60a;
+            font-family: 'IBM Plex Mono', monospace;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-subtext {
             font-size: 0.65rem;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
+            color: #6a7080;
         }
 
-        .badge-ok {
-            background: rgba(0, 245, 132, 0.12);
-            color: #00F584;
-            border: 1px solid rgba(0, 245, 132, 0.3);
+        /* BOTTOM INFO PANEL */
+        .info-panel {
+            pointer-events: auto;
+            position: fixed;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            right: 1.5rem;
+            max-width: 600px;
+            background: rgba(10, 14, 26, 0.9);
+            border: 1px solid rgba(255, 214, 10, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 1.25rem;
+            border-radius: 8px;
+            display: none;
         }
 
-        .badge-progress {
-            background: rgba(0, 217, 255, 0.12);
-            color: #00D9FF;
-            border: 1px solid rgba(0, 217, 255, 0.3);
-        }
+        .info-panel.active { display: block; }
 
-        .time-cost {
-            background: rgba(255,255,255,0.08);
-            padding: 0.3rem 0.6rem;
-            border-radius: 4px;
-            font-size: 0.7rem;
-            font-family: monospace;
-            display: inline-block;
-            color: var(--accent);
-        }
-
-        /* MOBILE CARDS VIEW */
-        .entries-cards { display: none; }
-
-        .entry-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 1rem;
-            margin-bottom: 1rem;
-            transition: all var(--transition-normal);
-        }
-
-        .entry-card:active { background: rgba(255,214,10,0.02); }
-
-        .entry-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 0.75rem;
-        }
-
-        .entry-date {
-            font-size: 0.75rem;
-            color: var(--text2);
-            font-weight: 600;
-        }
-
-        .entry-time {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--accent);
-        }
-
-        .entry-desc {
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 0.75rem;
-        }
-
-        .entry-meta {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
-            font-size: 0.7rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .entry-meta-item {
-            display: flex;
-            flex-direction: column;
-            gap: 0.2rem;
-        }
-
-        .entry-meta-label {
-            color: var(--text2);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            font-weight: 700;
-        }
-
-        .entry-meta-value {
-            color: var(--accent);
-            font-weight: 700;
-            font-size: 0.8rem;
-        }
-
-        .entry-footer {
+        .info-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-top: 0.75rem;
-            border-top: 1px solid var(--border);
+            margin-bottom: 0.75rem;
         }
 
-        .entry-status { font-size: 0.65rem; }
-
-        /* RESPONSIVE */
-        @media (max-width: 1024px) {
-            table { font-size: 0.75rem; }
-            th, td { padding: 0.7rem; }
-            th { font-size: 0.65rem; }
-            .bitacora-stats { gap: 1rem; }
-            .stat-value { font-size: 0.95rem; }
+        .info-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #ffd60a;
         }
 
+        .info-content {
+            font-size: 0.75rem;
+            color: #a0a6c0;
+            line-height: 1.6;
+        }
+
+        /* LOADING SPINNER */
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(255, 214, 10, 0.2);
+            border-top-color: #ffd60a;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* MOBILE RESPONSIVE */
         @media (max-width: 768px) {
-            .header { padding: 0 0.75rem; height: 52px; }
-            .logo { font-size: 0.9rem; }
-            .nav { gap: 1rem; }
-            .nav-link { font-size: 0.7rem; }
-            .container { padding: 1rem; }
-            h1 { font-size: 1.5rem; }
-
-            .bitacora-content {
+            .hud-header {
+                padding: 0.75rem 1rem;
                 flex-direction: column;
-                align-items: flex-start;
-                gap: 1rem;
+                gap: 0.75rem;
             }
 
-            .bitacora-stats {
+            .hud-title h1 { font-size: 1.2rem; }
+            .hud-title p { font-size: 0.7rem; }
+
+            .hud-controls {
                 width: 100%;
-                flex-wrap: wrap;
-                gap: 1rem;
+                justify-content: center;
+                gap: 0.5rem;
             }
 
-            .export-btn { width: 100%; text-align: center; }
+            .hud-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.65rem;
+            }
 
-            /* HIDE TABLE, SHOW CARDS */
-            .table-wrapper { display: none; }
-            .entries-cards { display: block; }
-        }
+            .sidebar-stats {
+                width: 100%;
+                position: fixed;
+                bottom: 90px;
+                right: auto;
+                left: 1rem;
+                top: auto;
+                flex-direction: row;
+                overflow-x: auto;
+                padding-right: 1rem;
+            }
 
-        @media (max-width: 480px) {
-            .header { padding: 0 0.5rem; height: 48px; }
-            .container { padding: 0.75rem; }
-            h1 { font-size: 1.3rem; margin-bottom: 0.15rem; }
-            .subtitle { font-size: 0.8rem; margin-bottom: 1.5rem; }
+            .stat-card {
+                flex-shrink: 0;
+                width: 150px;
+            }
 
-            .bitacora-header { padding: 1rem; }
-            .bitacora-title h3 { font-size: 1rem; }
-            .bitacora-title p { font-size: 0.75rem; }
+            .stat-value { font-size: 1.5rem; }
 
-            .stat-label { font-size: 0.6rem; }
-            .stat-value { font-size: 0.9rem; }
-
-            .entry-card { padding: 0.85rem; margin-bottom: 0.75rem; }
-            .entry-meta { gap: 0.5rem; }
-            .entry-meta-label { font-size: 0.65rem; }
-            .entry-meta-value { font-size: 0.75rem; }
+            .info-panel {
+                bottom: 10px;
+                left: 0.5rem;
+                right: 0.5rem;
+                max-width: 100%;
+                padding: 1rem;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- HEADER -->
-    <div class="header">
-        <div class="logo">⊽ TRACKER</div>
-        <nav class="nav">
-            <span class="nav-link active">Dashboard</span>
-            <span class="nav-link">Analytics</span>
-            <span class="nav-link">Finanzas</span>
-            <span class="nav-link">Entradas</span>
-            <span class="nav-link">Reportes</span>
-        </nav>
+    <!-- CANVAS 3D -->
+    <canvas id="canvas"></canvas>
+
+    <!-- OVERLAY UI -->
+    <div class="overlay">
+        <!-- HEADER -->
+        <div class="hud-header">
+            <div class="hud-logo">⊽ GRAPHIFY</div>
+            <div class="hud-title">
+                <h1>Dashboard 3D</h1>
+                <p>Tracker en tiempo real - Sistema de flujo de datos holográfico</p>
+            </div>
+            <div class="hud-controls">
+                <button class="hud-btn active" data-view="network">Network</button>
+                <button class="hud-btn" data-view="timeline">Timeline</button>
+                <button class="hud-btn" data-view="stats">Stats</button>
+                <button class="hud-btn" onclick="toggleInfo()">Info</button>
+            </div>
+        </div>
     </div>
 
-    <div class="container">
-        <h1>Dashboard</h1>
-        <p class="subtitle">Resumen de actividad y proyectos</p>
-
-        <!-- BITACORA SECTION -->
-        <section class="bitacora-section">
-            <div class="bitacora-header">
-                <div class="bitacora-content">
-                    <div class="bitacora-title">
-                        <h3>Bitácora de Entradas</h3>
-                        <p>Hoy 13/688 entradas</p>
-                    </div>
-                    <div class="bitacora-stats">
-                        <div class="stat">
-                            <span class="stat-label">Registros</span>
-                            <span class="stat-value">13</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">Duración</span>
-                            <span class="stat-value">7h 40m</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">Costo</span>
-                            <span class="stat-value">$36</span>
-                        </div>
-                        <button class="export-btn">↓ Export CSV</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- DESKTOP TABLE -->
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width: 90px;">FECHA ▼</th>
-                            <th style="width: 70px;">HORA</th>
-                            <th style="min-width: 200px;">DESCRIPCIÓN</th>
-                            <th style="width: 110px;">CATEGORÍA</th>
-                            <th style="width: 100px;">PROJECT</th>
-                            <th style="width: 100px;">DURACIÓN</th>
-                            <th style="width: 70px;">COSTO</th>
-                            <th style="width: 130px;">ESTADO</th>
-                            <th style="width: 110px;">SOFTWARE</th>
-                            <th>PROPÓSITO</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>2026-06-08</td>
-                            <td>18:00</td>
-                            <td><span class="icon-dev">&lt;&gt;</span> Chrome Tracker</td>
-                            <td>DESARROLLO</td>
-                            <td>Victor IA</td>
-                            <td><span class="time-cost">1m 55s</span></td>
-                            <td><span class="time-cost">$0</span></td>
-                            <td><span class="badge badge-ok">✓ COMPLETADO</span></td>
-                            <td>CHROME</td>
-                            <td>Interfaz mejorada</td>
-                        </tr>
-                        <tr>
-                            <td>2026-06-08</td>
-                            <td>17:00</td>
-                            <td><span class="icon-dev">&lt;&gt;</span> VSCode 30min</td>
-                            <td>DESARROLLO</td>
-                            <td>Victor IA</td>
-                            <td><span class="time-cost">35m 5s</span></td>
-                            <td><span class="time-cost">$1</span></td>
-                            <td><span class="badge badge-ok">✓ COMPLETADO</span></td>
-                            <td>VS CODE</td>
-                            <td>Feature completado</td>
-                        </tr>
-                        <tr>
-                            <td>2026-06-08</td>
-                            <td>16:00</td>
-                            <td><span class="icon-test">◉</span> Testing Setup</td>
-                            <td>TESTING</td>
-                            <td>Victor IA</td>
-                            <td><span class="time-cost">43m 55s</span></td>
-                            <td><span class="time-cost">$10</span></td>
-                            <td><span class="badge badge-ok">✓ COMPLETADO</span></td>
-                            <td>VS CODE</td>
-                            <td>Tests pasaron</td>
-                        </tr>
-                        <tr>
-                            <td>2026-06-08</td>
-                            <td>15:00</td>
-                            <td><span class="icon-design">◎</span> Figma Design</td>
-                            <td>DESIGN</td>
-                            <td>Victor IA</td>
-                            <td><span class="time-cost">47m 45s</span></td>
-                            <td><span class="time-cost">$4</span></td>
-                            <td><span class="badge badge-ok">✓ COMPLETADO</span></td>
-                            <td>FIGMA</td>
-                            <td>Tokens sync</td>
-                        </tr>
-                        <tr>
-                            <td>2026-06-08</td>
-                            <td>14:00</td>
-                            <td><span class="icon-docs">📄</span> API Docs</td>
-                            <td>DOCS</td>
-                            <td>Victor IA</td>
-                            <td><span class="time-cost">52m 15s</span></td>
-                            <td><span class="time-cost">$8</span></td>
-                            <td><span class="badge badge-progress">⊙ EN PROGRESO</span></td>
-                            <td>NOTION</td>
-                            <td>API v2 ready</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- MOBILE CARDS -->
-            <div class="entries-cards">
-                <div class="entry-card">
-                    <div class="entry-header">
-                        <div>
-                            <div class="entry-date">2026-06-08</div>
-                            <div class="entry-time">18:00</div>
-                        </div>
-                        <span class="badge badge-ok">✓ COMPLETADO</span>
-                    </div>
-                    <div class="entry-desc"><span class="icon-dev">&lt;&gt;</span> Chrome Tracker</div>
-                    <div class="entry-meta">
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Categoría</span>
-                            <span class="entry-meta-value">DESARROLLO</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Project</span>
-                            <span class="entry-meta-value">Victor IA</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Duración</span>
-                            <span class="entry-meta-value">1m 55s</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Costo</span>
-                            <span class="entry-meta-value">$0</span>
-                        </div>
-                    </div>
-                    <div class="entry-footer">
-                        <span style="color: var(--text2); font-size: 0.7rem;">CHROME</span>
-                        <span style="color: var(--text2); font-size: 0.7rem;">Interfaz mejorada</span>
-                    </div>
-                </div>
-
-                <div class="entry-card">
-                    <div class="entry-header">
-                        <div>
-                            <div class="entry-date">2026-06-08</div>
-                            <div class="entry-time">17:00</div>
-                        </div>
-                        <span class="badge badge-ok">✓ COMPLETADO</span>
-                    </div>
-                    <div class="entry-desc"><span class="icon-dev">&lt;&gt;</span> VSCode 30min</div>
-                    <div class="entry-meta">
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Categoría</span>
-                            <span class="entry-meta-value">DESARROLLO</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Project</span>
-                            <span class="entry-meta-value">Victor IA</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Duración</span>
-                            <span class="entry-meta-value">35m 5s</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Costo</span>
-                            <span class="entry-meta-value">$1</span>
-                        </div>
-                    </div>
-                    <div class="entry-footer">
-                        <span style="color: var(--text2); font-size: 0.7rem;">VS CODE</span>
-                        <span style="color: var(--text2); font-size: 0.7rem;">Feature completado</span>
-                    </div>
-                </div>
-
-                <div class="entry-card">
-                    <div class="entry-header">
-                        <div>
-                            <div class="entry-date">2026-06-08</div>
-                            <div class="entry-time">16:00</div>
-                        </div>
-                        <span class="badge badge-ok">✓ COMPLETADO</span>
-                    </div>
-                    <div class="entry-desc"><span class="icon-test">◉</span> Testing Setup</div>
-                    <div class="entry-meta">
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Categoría</span>
-                            <span class="entry-meta-value">TESTING</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Project</span>
-                            <span class="entry-meta-value">Victor IA</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Duración</span>
-                            <span class="entry-meta-value">43m 55s</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Costo</span>
-                            <span class="entry-meta-value">$10</span>
-                        </div>
-                    </div>
-                    <div class="entry-footer">
-                        <span style="color: var(--text2); font-size: 0.7rem;">VS CODE</span>
-                        <span style="color: var(--text2); font-size: 0.7rem;">Tests pasaron</span>
-                    </div>
-                </div>
-
-                <div class="entry-card">
-                    <div class="entry-header">
-                        <div>
-                            <div class="entry-date">2026-06-08</div>
-                            <div class="entry-time">15:00</div>
-                        </div>
-                        <span class="badge badge-ok">✓ COMPLETADO</span>
-                    </div>
-                    <div class="entry-desc"><span class="icon-design">◎</span> Figma Design</div>
-                    <div class="entry-meta">
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Categoría</span>
-                            <span class="entry-meta-value">DESIGN</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Project</span>
-                            <span class="entry-meta-value">Victor IA</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Duración</span>
-                            <span class="entry-meta-value">47m 45s</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Costo</span>
-                            <span class="entry-meta-value">$4</span>
-                        </div>
-                    </div>
-                    <div class="entry-footer">
-                        <span style="color: var(--text2); font-size: 0.7rem;">FIGMA</span>
-                        <span style="color: var(--text2); font-size: 0.7rem;">Tokens sync</span>
-                    </div>
-                </div>
-
-                <div class="entry-card">
-                    <div class="entry-header">
-                        <div>
-                            <div class="entry-date">2026-06-08</div>
-                            <div class="entry-time">14:00</div>
-                        </div>
-                        <span class="badge badge-progress">⊙ EN PROGRESO</span>
-                    </div>
-                    <div class="entry-desc"><span class="icon-docs">📄</span> API Docs</div>
-                    <div class="entry-meta">
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Categoría</span>
-                            <span class="entry-meta-value">DOCS</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Project</span>
-                            <span class="entry-meta-value">Victor IA</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Duración</span>
-                            <span class="entry-meta-value">52m 15s</span>
-                        </div>
-                        <div class="entry-meta-item">
-                            <span class="entry-meta-label">Costo</span>
-                            <span class="entry-meta-value">$8</span>
-                        </div>
-                    </div>
-                    <div class="entry-footer">
-                        <span style="color: var(--text2); font-size: 0.7rem;">NOTION</span>
-                        <span style="color: var(--text2); font-size: 0.7rem;">API v2 ready</span>
-                    </div>
-                </div>
-            </div>
-        </section>
+    <!-- SIDEBAR STATS -->
+    <div class="sidebar-stats">
+        <div class="stat-card">
+            <div class="stat-label">Total Tokens</div>
+            <div class="stat-value" id="stat-tokens">1.2M</div>
+            <div class="stat-subtext">Consumo total</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Costo Actual</div>
+            <div class="stat-value" id="stat-cost">$243</div>
+            <div class="stat-subtext">En sesión</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Tasa de Flujo</div>
+            <div class="stat-value" id="stat-rate">8.2K</div>
+            <div class="stat-subtext">tokens/min</div>
+        </div>
     </div>
+
+    <!-- INFO PANEL -->
+    <div class="info-panel" id="info-panel">
+        <div class="info-header">
+            <span class="info-title" id="info-title">Sistema en Operación</span>
+            <span onclick="closeInfo()" style="cursor: pointer; color: #a0a6c0;">✕</span>
+        </div>
+        <div class="info-content" id="info-content">
+            Visualización 3D en tiempo real del flujo de datos entre componentes del sistema. Cada nodo representa un servicio o proceso. Las líneas muestran comunicación activa.
+        </div>
+    </div>
+
+    <!-- BABYLON.JS -->
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+
+    <script>
+        // ============================================================================
+        // GRAPHIFY DASHBOARD 3D — Victor IA Tracker
+        // Efectos holográficos extremos, geometría 3D avanzada, animaciones cinemáticas
+        // ============================================================================
+
+        class GraphifyDashboard {
+            constructor() {
+                this.canvas = document.getElementById('canvas');
+                this.engine = new BABYLON.Engine(this.canvas, true, {
+                    antialias: true,
+                    preserveDrawingBuffer: true
+                });
+                this.scene = null;
+                this.camera = null;
+                this.light = null;
+                this.nodes = [];
+                this.connections = [];
+                this.particles = [];
+                this.dataFlow = [];
+                this.holograms = [];
+                this.currentView = 'network';
+                this.time = 0;
+
+                this.init();
+            }
+
+            init() {
+                // Crear escena
+                this.scene = new BABYLON.Scene(this.engine);
+                this.scene.clearColor = new BABYLON.Color3(0.04, 0.055, 0.1);
+                this.scene.collisionsEnabled = true;
+                this.scene.ambientColor = new BABYLON.Color3(0.3, 0.3, 0.4);
+
+                // Cámara libre
+                this.camera = new BABYLON.ArcRotateCamera(
+                    "camera",
+                    Math.PI / 4,
+                    Math.PI / 2.5,
+                    35,
+                    BABYLON.Vector3.Zero(),
+                    this.scene
+                );
+                this.camera.attachControl(this.canvas, true);
+                this.camera.inertia = 0.7;
+                this.camera.wheelPrecision = 20;
+                this.camera.lowerRadiusLimit = 15;
+                this.camera.upperRadiusLimit = 60;
+
+                // Iluminación
+                const light1 = new BABYLON.PointLight("light1", new BABYLON.Vector3(15, 20, 15), this.scene);
+                light1.intensity = 1.2;
+                light1.range = 100;
+                light1.diffuse = new BABYLON.Color3(1, 1, 0.8);
+                light1.specular = new BABYLON.Color3(1, 0.95, 0.5);
+
+                const light2 = new BABYLON.PointLight("light2", new BABYLON.Vector3(-15, 15, -20), this.scene);
+                light2.intensity = 0.8;
+                light2.range = 80;
+                light2.diffuse = new BABYLON.Color3(0.2, 0.6, 1);
+                light2.specular = new BABYLON.Color3(0.1, 0.3, 0.8);
+
+                const ambientLight = new BABYLON.HemisphericLight("ambientLight", new BABYLON.Vector3(0, 1, 0), this.scene);
+                ambientLight.intensity = 0.5;
+                ambientLight.diffuse = new BABYLON.Color3(0.3, 0.35, 0.5);
+                ambientLight.groundColor = new BABYLON.Color3(0.05, 0.05, 0.1);
+
+                // Post-processing para distorsión holográfica
+                this.setupPostProcessing();
+
+                // Crear red de nodos y conexiones
+                this.createNetwork();
+
+                // Sistema de partículas
+                this.createParticleSystem();
+
+                // Render loop
+                this.engine.runRenderLoop(() => {
+                    this.update();
+                    this.scene.render();
+                });
+
+                // Responsive
+                window.addEventListener('resize', () => {
+                    this.engine.resize();
+                });
+
+                // Controles UI
+                document.querySelectorAll('[data-view]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentView = e.target.dataset.view;
+                        this.switchView(this.currentView);
+                    });
+                });
+            }
+
+            setupPostProcessing() {
+                // Glow layer para efecto holográfico
+                const glow = new BABYLON.GlowLayer("glow", this.scene);
+                glow.addIncludedOnlyMesh = true;
+                glow.intensity = 1.5;
+
+                // HDR para efectos más realistas
+                const hdr = new BABYLON.StandardRenderingPipeline("hdr", this.scene, [this.camera]);
+                hdr.bloomEnabled = true;
+                hdr.bloomWeight = 0.8;
+                hdr.bloomThreshold = 0.8;
+                hdr.bloomScale = 0.5;
+
+                // Distorsión de escena (efecto holograma)
+                const distortion = new BABYLON.PostProcess(
+                    "distortion",
+                    `
+                    varying vec2 vUV;
+                    uniform sampler2D textureSampler;
+                    uniform float time;
+
+                    void main(void) {
+                        vec2 uv = vUV;
+                        float wave = sin(uv.y * 10.0 + time * 2.0) * 0.003;
+                        uv.x += wave;
+                        gl_FragColor = texture2D(textureSampler, uv);
+
+                        // Scan lines
+                        float scanline = sin(uv.y * 400.0) * 0.05;
+                        gl_FragColor.rgb -= scanline;
+
+                        // Slight vignette
+                        float vignette = length(uv - 0.5) * 1.5;
+                        gl_FragColor.rgb *= 1.0 - vignette * 0.2;
+                    }
+                    `,
+                    ["time"],
+                    null,
+                    1,
+                    this.camera
+                );
+                distortion.onApply = (effect) => {
+                    effect.setFloat("time", this.time);
+                };
+
+                this.scene.postProcessRenderPipeline.addEffect(hdr, distortion);
+            }
+
+            createNetwork() {
+                // Definir nodos por tipo (Skills, Agents, MCP, APIs, DB)
+                const nodeData = [
+                    // Skills
+                    { id: 'skill-brain-tracker', label: 'Brain Tracker UX', type: 'skill', pos: [-8, 3, -8], color: [0.6, 0.2, 1], size: 1.2 },
+                    { id: 'skill-web4o', label: 'Web 4.0', type: 'skill', pos: [-6, -2, 6], color: [0.4, 0.8, 1], size: 1 },
+                    { id: 'skill-svg-motion', label: 'SVG Motion', type: 'skill', pos: [8, 2, 8], color: [1, 0.6, 0.2], size: 1.1 },
+
+                    // Agentes
+                    { id: 'agent-leader', label: 'Leader', type: 'agent', pos: [0, 6, 0], color: [1, 0.84, 0.1], size: 1.4 },
+                    { id: 'agent-implementer', label: 'Implementer', type: 'agent', pos: [-6, 0, 8], color: [0.1, 0.84, 1], size: 1.2 },
+                    { id: 'agent-reviewer', label: 'Reviewer', type: 'agent', pos: [6, 0, 8], color: [0.1, 1, 0.6], size: 1.2 },
+
+                    // MCP
+                    { id: 'mcp-figma', label: 'Figma MCP', type: 'mcp', pos: [-8, -4, 0], color: [1, 0.4, 0.7], size: 0.95 },
+                    { id: 'mcp-gdrive', label: 'Google Drive', type: 'mcp', pos: [8, -4, 0], color: [0.4, 1, 0.5], size: 0.95 },
+
+                    // APIs
+                    { id: 'api-anthropic', label: 'Claude API', type: 'api', pos: [0, -6, -8], color: [1, 0.2, 0.2], size: 1.1 },
+                    { id: 'api-vercel', label: 'Vercel Deploy', type: 'api', pos: [-4, -6, 4], color: [0.2, 0.2, 1], size: 1 },
+
+                    // Base de Datos
+                    { id: 'db-postgres', label: 'PostgreSQL', type: 'db', pos: [4, -6, 4], color: [0.4, 0.6, 1], size: 1.05 },
+                ];
+
+                // Crear nodos con geometría específica por tipo
+                nodeData.forEach(data => {
+                    const mesh = this.createNode(data);
+                    this.nodes.push({ mesh, data });
+                    this.scene.getMeshByName(mesh.name) && this.scene.getMeshByName(mesh.name).metadata = data;
+                });
+
+                // Crear conexiones
+                const connections = [
+                    ['agent-leader', 'agent-implementer'],
+                    ['agent-leader', 'agent-reviewer'],
+                    ['agent-implementer', 'skill-brain-tracker'],
+                    ['agent-implementer', 'skill-web4o'],
+                    ['agent-reviewer', 'skill-svg-motion'],
+                    ['agent-leader', 'api-anthropic'],
+                    ['skill-brain-tracker', 'mcp-figma'],
+                    ['skill-web4o', 'mcp-gdrive'],
+                    ['api-anthropic', 'db-postgres'],
+                    ['api-vercel', 'agent-implementer'],
+                    ['mcp-gdrive', 'db-postgres'],
+                ];
+
+                connections.forEach(([from, to]) => {
+                    const fromNode = this.nodes.find(n => n.data.id === from);
+                    const toNode = this.nodes.find(n => n.data.id === to);
+                    if (fromNode && toNode) {
+                        this.createConnection(fromNode.mesh, toNode.mesh, from, to);
+                    }
+                });
+            }
+
+            createNode(data) {
+                let mesh;
+                const { type, pos, color, size, label } = data;
+
+                switch (type) {
+                    case 'skill':
+                        // Cubos rotando
+                        mesh = BABYLON.MeshBuilder.CreateBox(`node-${data.id}`, { size: size * 1.2 }, this.scene);
+                        mesh.position = new BABYLON.Vector3(...pos);
+                        break;
+                    case 'agent':
+                        // Pirámides
+                        mesh = BABYLON.MeshBuilder.CreatePyramid(`node-${data.id}`, { size: size * 1.4 }, this.scene);
+                        mesh.position = new BABYLON.Vector3(...pos);
+                        break;
+                    case 'mcp':
+                        // Octaedros
+                        mesh = BABYLON.MeshBuilder.CreateOctahedron(`node-${data.id}`, { size: size }, this.scene);
+                        mesh.position = new BABYLON.Vector3(...pos);
+                        break;
+                    case 'api':
+                        // Toros
+                        mesh = BABYLON.MeshBuilder.CreateTorus(`node-${data.id}`, {
+                            diameter: size * 2.2,
+                            thickness: size * 0.6
+                        }, this.scene);
+                        mesh.position = new BABYLON.Vector3(...pos);
+                        mesh.rotation.x = Math.random() * Math.PI;
+                        break;
+                    case 'db':
+                        // Cilindros
+                        mesh = BABYLON.MeshBuilder.CreateCylinder(`node-${data.id}`, {
+                            height: size * 2,
+                            diameterTop: size * 1.2,
+                            diameterBottom: size * 1.2
+                        }, this.scene);
+                        mesh.position = new BABYLON.Vector3(...pos);
+                        break;
+                }
+
+                // Material holográfico
+                const material = new BABYLON.StandardMaterial(`mat-${data.id}`, this.scene);
+                material.diffuse = new BABYLON.Color3(...color);
+                material.specularColor = new BABYLON.Color3(1, 1, 1);
+                material.specularPower = 64;
+                material.alpha = 0.9;
+                material.emissiveColor = new BABYLON.Color3(color[0] * 0.4, color[1] * 0.4, color[2] * 0.4);
+                material.backFaceCulling = true;
+
+                // Efecto glow
+                const glow = this.scene.getLightByName("glow");
+                if (glow) {
+                    glow.addIncludedOnlyMesh(mesh);
+                }
+
+                mesh.material = material;
+                mesh.metadata = { type, label, data };
+
+                // Evento de click
+                mesh.actionManager = new BABYLON.ActionManager(this.scene);
+                mesh.actionManager.registerAction(new BABYLON.ExecuteCodeAction(
+                    BABYLON.ActionManager.OnPickTrigger,
+                    () => this.selectNode(mesh, data)
+                ));
+
+                return mesh;
+            }
+
+            createConnection(fromMesh, toMesh, fromId, toId) {
+                const tube = BABYLON.MeshBuilder.CreateTube(
+                    `conn-${fromId}-${toId}`,
+                    {
+                        path: this.generateCurvePath(fromMesh.position, toMesh.position, 20),
+                        radius: 0.15,
+                        updatable: false
+                    },
+                    this.scene
+                );
+
+                // Material neon
+                const material = new BABYLON.StandardMaterial(`conn-mat-${fromId}-${toId}`, this.scene);
+                material.diffuse = new BABYLON.Color3(0.1, 0.8, 1);
+                material.specularColor = new BABYLON.Color3(1, 1, 1);
+                material.specularPower = 128;
+                material.emissiveColor = new BABYLON.Color3(0.05, 0.4, 0.8);
+                material.alpha = 0.7;
+
+                tube.material = material;
+                this.connections.push({ mesh: tube, from: fromMesh, to: toMesh });
+
+                // Efecto glow en conexión
+                const glow = this.scene.getLightByName("glow");
+                if (glow) {
+                    glow.addIncludedOnlyMesh(tube);
+                }
+            }
+
+            generateCurvePath(start, end, segments) {
+                const path = [];
+                const mid = BABYLON.Vector3.Lerp(start, end, 0.5);
+                const offset = BABYLON.Vector3.Distance(start, end) * 0.3;
+                mid.addInPlace(new BABYLON.Vector3(
+                    (Math.random() - 0.5) * offset,
+                    offset * 0.5,
+                    (Math.random() - 0.5) * offset
+                ));
+
+                for (let i = 0; i <= segments; i++) {
+                    const t = i / segments;
+                    const p1 = BABYLON.Vector3.Lerp(start, mid, t);
+                    const p2 = BABYLON.Vector3.Lerp(mid, end, t);
+                    const p = BABYLON.Vector3.Lerp(p1, p2, t);
+                    path.push(p);
+                }
+                return path;
+            }
+
+            createParticleSystem() {
+                // Sistema de partículas globales (flujo de energía)
+                const particleSystem = new BABYLON.ParticleSystem("particles", 5000, this.scene);
+                particleSystem.particleTexture = new BABYLON.DynamicTexture("particleTexture", 64, this.scene);
+
+                const ctx = particleSystem.particleTexture.getContext();
+                ctx.fillStyle = "white";
+                ctx.beginPath();
+                ctx.arc(32, 32, 32, 0, Math.PI * 2);
+                ctx.fill();
+                particleSystem.particleTexture.update();
+
+                particleSystem.emitter = new BABYLON.Vector3(0, 0, 0);
+                particleSystem.minEmitBox = new BABYLON.Vector3(-20, -20, -20);
+                particleSystem.maxEmitBox = new BABYLON.Vector3(20, 20, 20);
+
+                particleSystem.gravity = new BABYLON.Vector3(0, 0, 0);
+                particleSystem.direction1 = new BABYLON.Vector3(-1, -1, -1);
+                particleSystem.direction2 = new BABYLON.Vector3(1, 1, 1);
+
+                particleSystem.minLifeTime = 2;
+                particleSystem.maxLifeTime = 8;
+
+                particleSystem.minSize = 0.1;
+                particleSystem.maxSize = 0.3;
+
+                particleSystem.minEmitPower = 2;
+                particleSystem.maxEmitPower = 6;
+
+                particleSystem.emitRate = 100;
+
+                particleSystem.targetStopDuration = 0;
+                particleSystem.disposeOnStop = false;
+
+                particleSystem.start();
+
+                this.particleSystem = particleSystem;
+            }
+
+            selectNode(mesh, data) {
+                // Actualizar panel de info
+                document.getElementById('info-title').textContent = data.label;
+                document.getElementById('info-content').textContent = `
+                    Tipo: ${data.type.toUpperCase()}
+                    ID: ${data.id}
+                    Estado: Activo
+                    Flujo: Óptimo
+                    Latencia: <5ms
+                `;
+                document.getElementById('info-panel').classList.add('active');
+
+                // Animar cámara hacia el nodo
+                const targetDistance = 12;
+                this.camera.radius = targetDistance;
+                this.camera.target = mesh.position;
+            }
+
+            update() {
+                this.time += 0.016; // ~60 FPS
+
+                // Rotación de nodos
+                this.nodes.forEach((node, index) => {
+                    const { mesh, data } = node;
+
+                    // Rotación base diferente por tipo
+                    if (data.type === 'skill') {
+                        mesh.rotation.x += 0.005;
+                        mesh.rotation.y += 0.008;
+                    } else if (data.type === 'agent') {
+                        mesh.rotation.z += 0.006;
+                        mesh.rotation.x += Math.sin(this.time * 0.5) * 0.002;
+                    } else if (data.type === 'mcp') {
+                        mesh.rotation.x += 0.01;
+                        mesh.rotation.y += 0.01;
+                        mesh.rotation.z += 0.005;
+                    } else if (data.type === 'api') {
+                        mesh.rotation.z += 0.005;
+                        mesh.rotation.y += 0.003;
+                    } else if (data.type === 'db') {
+                        mesh.rotation.z += 0.003;
+                    }
+
+                    // Pulsación suave
+                    const pulse = 1 + Math.sin(this.time * 1.5 + index) * 0.1;
+                    const originalScale = data.type === 'skill' ? 1.2 : data.type === 'agent' ? 1.4 : 1;
+                    mesh.scaling = new BABYLON.Vector3(pulse, pulse, pulse);
+
+                    // Movimiento orbital sutil
+                    const originalPos = mesh.position.clone();
+                    const orbitOffset = Math.sin(this.time * 0.3 + index) * 0.5;
+                    mesh.position.addInPlace(new BABYLON.Vector3(
+                        Math.cos(this.time * 0.2 + index) * 0.1,
+                        Math.sin(this.time * 0.4 + index) * 0.15,
+                        Math.sin(this.time * 0.25 + index) * 0.1
+                    ));
+                });
+
+                // Animar conexiones
+                this.connections.forEach(conn => {
+                    const material = conn.mesh.material;
+                    if (material) {
+                        // Parpadeo suave del glow
+                        const glow = 0.05 + Math.sin(this.time * 2) * 0.05;
+                        material.emissiveColor = new BABYLON.Color3(
+                            0.05 + glow,
+                            0.4 + glow,
+                            0.8 + glow
+                        );
+                    }
+                });
+
+                // Animar emisor de partículas
+                const mainNode = this.nodes.find(n => n.data.type === 'agent' && n.data.id === 'agent-leader');
+                if (mainNode) {
+                    this.particleSystem.emitter.addInPlace(new BABYLON.Vector3(
+                        Math.sin(this.time * 0.5) * 0.5,
+                        0,
+                        Math.cos(this.time * 0.3) * 0.5
+                    ));
+                }
+
+                // Actualizar stats
+                this.updateStats();
+            }
+
+            updateStats() {
+                // Simulación de datos en tiempo real
+                const baseTokens = 1200000 + Math.sin(this.time * 0.3) * 50000;
+                const baseCost = 243 + Math.sin(this.time * 0.2) * 20;
+                const baseRate = 8200 + Math.sin(this.time * 0.4) * 1000;
+
+                document.getElementById('stat-tokens').textContent =
+                    (baseTokens / 1000000).toFixed(1) + 'M';
+                document.getElementById('stat-cost').textContent =
+                    '$' + baseCost.toFixed(0);
+                document.getElementById('stat-rate').textContent =
+                    (baseRate / 1000).toFixed(1) + 'K';
+            }
+
+            switchView(view) {
+                // Cambiar vista de cámara y filtros
+                switch (view) {
+                    case 'network':
+                        this.camera.radius = 35;
+                        this.camera.target = BABYLON.Vector3.Zero();
+                        break;
+                    case 'timeline':
+                        this.camera.radius = 25;
+                        this.camera.alpha = 0;
+                        this.camera.target = BABYLON.Vector3.Zero();
+                        break;
+                    case 'stats':
+                        this.camera.radius = 20;
+                        this.camera.target = new BABYLON.Vector3(0, 3, 0);
+                        break;
+                }
+            }
+        }
+
+        // Utilidades UI
+        function toggleInfo() {
+            const panel = document.getElementById('info-panel');
+            panel.classList.toggle('active');
+        }
+
+        function closeInfo() {
+            document.getElementById('info-panel').classList.remove('active');
+        }
+
+        // Inicializar dashboard
+        window.addEventListener('load', () => {
+            new GraphifyDashboard();
+        });
+    </script>
 </body>
 </html>
