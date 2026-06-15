@@ -5,6 +5,20 @@
  */
 
 /* ─────────────────────────────────────────────────────────────────────
+   ESTADO GLOBAL
+   ───────────────────────────────────────────────────────────────────── */
+let HIGGSFIELD_MODELS = {
+  imagen: [
+    { id: 'gpt-image-2', name: 'GPT Image 2' },
+    { id: 'flux-pro', name: 'Flux Pro' }
+  ],
+  video: [
+    { id: 'kling-1.5', name: 'Kling 1.5' },
+    { id: 'seedance', name: 'Seedance' }
+  ]
+};
+
+/* ─────────────────────────────────────────────────────────────────────
    ICONOS (inline SVG, currentColor)
    ───────────────────────────────────────────────────────────────────── */
 const POPUP_ICON = {
@@ -38,18 +52,19 @@ const POPUPS = {
       {type:"radio",  key:"estilo",   label:"Estilo",        opts:["Realista","Ilustración","Arte","3D","Abstracto"], def:"Realista"},
       {type:"ratio",  key:"ratio",    label:"Aspect Ratio",  opts:["1:1","16:9","9:16","4:3","Custom"], def:"1:1"},
       {type:"select", key:"tamano",   label:"Tamaño",        opts:["512x512","1024x1024","1024x1792"], def:"1024x1024"},
-      {type:"select", key:"modelo",   label:"Modelo",        opts:["Higgsfield","DALL-E","Flux"], def:"Higgsfield"},
+      {type:"select", key:"modelo",   label:"Modelo",        opts:[], def:"", dynamic:true, source:"higgsfield-imagen"},
       {type:"slider", key:"cantidad", label:"Cantidad",      min:1, max:4, def:1, suffix:" imágenes"}
     ]
   },
   video:{
     accent:"#dc2626", cardbg:"rgba(220,38,38,.15)", cardink:"#f87171",
-    title:"Generar Video", sub:"Motion, HyperFrames, Remotion y más",
+    title:"Generar Video", sub:"Kling, Seedance, Runway, HyperFrames y más",
     voicePh:"Describe el video que quieres...",
     btn:"Generar Video",
     dz:"Arrastra videos o imágenes de referencia",
     fields:[
-      {type:"radio",   key:"tipo",       label:"Tipo de video",  opts:["Motion Design","HyperFrames","Remotion","Scroll Cinematic","Kling"], def:"Motion Design"},
+      {type:"select",  key:"modelo",     label:"Modelo de Video", opts:[], def:"", dynamic:true, source:"higgsfield-video"},
+      {type:"radio",   key:"tipo",       label:"Tipo de salida",  opts:["Motion Design","HyperFrames","Remotion","Scroll Cinematic"], def:"Motion Design"},
       {type:"select",  key:"duracion",   label:"Duración",       opts:["15s","30s","60s","2min","Custom"], def:"30s"},
       {type:"ratio",   key:"ratio",      label:"Aspect Ratio",   opts:["16:9","9:16","1:1"], def:"16:9"},
       {type:"select",  key:"resolucion", label:"Resolución",     opts:["1080p","2K","4K"], def:"1080p"},
@@ -163,8 +178,25 @@ function _renderField(f){
             <span class="box"><span class="shape" style="width:${w}px;height:${h}px"></span><span class="lbl">${o}</span></span></label>`;
         }).join('')}</div></div>`;
     case "select":
+      let options = f.opts;
+      // Si es dinámico, cargar desde HIGGSFIELD_MODELS
+      if (f.dynamic && f.source) {
+        if (f.source === 'higgsfield-imagen') {
+          options = HIGGSFIELD_MODELS.imagen.map(m => m.id);
+        } else if (f.source === 'higgsfield-video') {
+          options = HIGGSFIELD_MODELS.video.map(m => m.id);
+        }
+      }
+      const displayOpts = f.dynamic && f.source ?
+        (f.source === 'higgsfield-imagen' ? HIGGSFIELD_MODELS.imagen : HIGGSFIELD_MODELS.video) :
+        options.map(o => ({ id: o, name: o }));
+      const defaultValue = displayOpts.length > 0 ? displayOpts[0].id : f.def;
       return `<div class="sec field" data-key="${f.key}" data-type="select"><label>${f.label}</label>
-        <select name="${f.key}">${f.opts.map(o=>`<option ${o===f.def?'selected':''}>${o}</option>`).join('')}</select></div>`;
+        <select name="${f.key}">${displayOpts.map(o=>{
+          const val = o.id || o;
+          const label = o.name || o;
+          return `<option value="${val}" ${val===defaultValue?'selected':''}>${label}</option>`;
+        }).join('')}</select></div>`;
     case "checks":
       return `<div class="sec" data-key="${f.key}" data-type="checks">${lbl}
         <div class="checks">${f.opts.map(o=>`
@@ -484,9 +516,39 @@ function _stopRec(overlay){
 }
 
 /* ─────────────────────────────────────────────────────────────────────
+   CARGA DINÁMMICA DE MODELOS HIGGSFIELD
+   ───────────────────────────────────────────────────────────────────── */
+async function loadHiggsFieldModels() {
+  try {
+    const imageRes = await fetch('/api/models?type=imagen');
+    const videoRes = await fetch('/api/models?type=video');
+
+    if (imageRes.ok) {
+      const imageData = await imageRes.json();
+      if (imageData.models && Array.isArray(imageData.models)) {
+        HIGGSFIELD_MODELS.imagen = imageData.models;
+      }
+    }
+
+    if (videoRes.ok) {
+      const videoData = await videoRes.json();
+      if (videoData.models && Array.isArray(videoData.models)) {
+        HIGGSFIELD_MODELS.video = videoData.models;
+      }
+    }
+  } catch (e) {
+    console.warn('[popups] Error cargando modelos de Higgsfield:', e);
+    // Usar valores por defecto
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
    INYECCIÓN DE BOTONES EN hud-controls (se ejecuta al cargar el script)
    ───────────────────────────────────────────────────────────────────── */
 (function injectQuickActions(){
+  // Cargar modelos de Higgsfield al iniciar
+  loadHiggsFieldModels().catch(e => console.error('[popups] Error inicial cargando modelos:', e));
+
   const hud = document.querySelector('.hud-controls');
   if(!hud) return;
 
