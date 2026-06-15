@@ -282,6 +282,8 @@
             }
         }
     </style>
+    <!-- POPUPS: estilos modales -->
+    <link rel="stylesheet" href="popups-styles.css">
 </head>
 <body>
     <!-- CANVAS 3D -->
@@ -301,6 +303,7 @@
                 <button class="hud-btn" data-view="timeline">Timeline</button>
                 <button class="hud-btn" data-view="stats">Stats</button>
                 <button class="hud-btn" onclick="toggleInfo()">Info</button>
+                <button class="hud-btn" onclick="location.href='/popups.html'">+ Crear</button>
             </div>
         </div>
     </div>
@@ -832,5 +835,9 @@
             new GraphifyDashboard();
         });
     </script>
+
+    <!-- POPUPS: mount point + lógica completa -->
+    <div id="popups-root"></div>
+    <script src="popups-exec.js"></script>
 </body>
 </html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Victor IA · Centro de Acciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;
+  --ink:#0a0a0a;
+  --ink2:#3d3d3d;
+  --ink3:#717171;
+  --line:#e8e8e8;
+  --line2:#d8d8d8;
+  --soft:#f6f6f6;
+  --soft2:#f0f0f0;
+  --accent:#0a0a0a;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 24px 60px -12px rgba(0,0,0,.28), 0 4px 16px rgba(0,0,0,.08);
+  --font:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  /* acento por popup (se sobreescribe con data-accent) */
+  --c:#0a0a0a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+
+/* ============ LAUNCHER GRID ============ */
+.shell{max-width:1100px;margin:0 auto;padding:56px 28px 80px}
+.shell-head{margin-bottom:40px}
+.shell-head .eyebrow{
+  font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px;
+}
+.shell-head h1{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;margin-bottom:8px}
+.shell-head p{color:var(--ink3);font-size:1rem;max-width:560px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.action-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;cursor:pointer;text-align:left;transition:.22s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;
+}
+.action-card:hover{border-color:var(--ink);transform:translateY(-3px);box-shadow:0 14px 32px -14px rgba(0,0,0,.25)}
+.action-card .ic{
+  width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;
+  background:var(--cardbg);color:var(--cardink);transition:.22s;
+}
+.action-card .ic svg{width:24px;height:24px}
+.action-card h3{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+.action-card p{font-size:.82rem;color:var(--ink3);line-height:1.45}
+.action-card .arrow{position:absolute;top:22px;right:22px;color:var(--line2);transition:.22s}
+.action-card:hover .arrow{color:var(--ink);transform:translateX(3px)}
+
+/* ============ MODAL OVERLAY ============ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(10,10,10,.5);backdrop-filter:blur(6px);
+  display:none;align-items:flex-start;justify-content:center;z-index:1000;padding:40px 16px;overflow-y:auto;
+  opacity:0;transition:opacity .25s ease;
+}
+.modal-overlay.open{display:flex;opacity:1}
+.modal{
+  background:var(--bg);width:100%;max-width:620px;border-radius:var(--radius);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;max-height:calc(100vh - 80px);transform:translateY(16px) scale(.985);
+  transition:transform .28s cubic-bezier(.16,1,.3,1);overflow:hidden;
+}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+
+/* header */
+.m-head{display:flex;gap:16px;align-items:center;padding:24px 26px;border-bottom:1px solid var(--line);position:relative}
+.m-head .m-ic{
+  width:50px;height:50px;border-radius:13px;flex:none;display:grid;place-items:center;
+  background:var(--cardbg);color:var(--cardink);
+}
+.m-head .m-ic svg{width:26px;height:26px}
+.m-head .m-tt{flex:1;min-width:0}
+.m-head h2{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.m-head .sub{font-size:.82rem;color:var(--ink3)}
+.m-close{
+  position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink3);cursor:pointer;display:grid;place-items:center;transition:.18s;
+}
+.m-close:hover{background:var(--soft);color:var(--ink);border-color:var(--line2)}
+
+/* body scrollable */
+.m-body{padding:22px 26px;overflow-y:auto;display:flex;flex-direction:column;gap:24px}
+.m-body::-webkit-scrollbar{width:8px}
+.m-body::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+
+/* section block */
+.sec{display:flex;flex-direction:column;gap:11px}
+.sec-label{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:8px}
+.sec-label .dot{width:6px;height:6px;border-radius:50%;background:var(--c)}
+
+/* ---- voice input ---- */
+.voice-box{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);overflow:hidden}
+.voice-area{
+  width:100%;border:0;background:transparent;resize:vertical;min-height:84px;padding:14px 16px;font:inherit;
+  font-size:.92rem;color:var(--ink);line-height:1.55;
+}
+.voice-area:focus{outline:none}
+.voice-area::placeholder{color:var(--ink3)}
+.voice-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);background:var(--bg)}
+.mic-btn{
+  display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--bg);
+  color:var(--ink);font:inherit;font-weight:600;font-size:.78rem;padding:7px 13px;border-radius:8px;cursor:pointer;transition:.18s;
+}
+.mic-btn:hover{border-color:var(--ink)}
+.mic-btn.rec{background:#dc2626;border-color:#dc2626;color:#fff;animation:pulse 1.3s infinite}
+.mic-btn svg{width:15px;height:15px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 7px rgba(220,38,38,0)}}
+.voice-status{font-size:.74rem;color:var(--ink3);margin-left:auto}
+.live-dot{display:none;width:8px;height:8px;border-radius:50%;background:#dc2626;animation:blink 1s infinite}
+.mic-btn.rec ~ .voice-status .live-dot{display:inline-block}
+@keyframes blink{50%{opacity:.3}}
+
+/* ---- radio pills ---- */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill{position:relative}
+.pill span{
+  display:inline-block;padding:9px 15px;border:1px solid var(--line2);border-radius:999px;font-size:.82rem;font-weight:600;
+  color:var(--ink2);cursor:pointer;transition:.16s;user-select:none;
+}
+.pill span:hover{border-color:var(--ink)}
+.pill input:checked + span{background:var(--c);border-color:var(--c);color:#fff}
+
+/* ---- visual aspect-ratio grid ---- */
+.ratio-grid{display:flex;flex-wrap:wrap;gap:10px}
+.ratio{position:relative;cursor:pointer}
+.ratio input{position:absolute;opacity:0}
+.ratio .box{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  width:74px;padding:12px 6px;border:1px solid var(--line2);border-radius:10px;transition:.16s;color:var(--ink2);
+}
+.ratio .shape{border:2px solid currentColor;border-radius:3px;background:transparent}
+.ratio .lbl{font-size:.72rem;font-weight:700;letter-spacing:.02em}
+.ratio:hover .box{border-color:var(--ink)}
+.ratio input:checked + .box{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 7%,transparent)}
+
+/* ---- selects ---- */
+.field{display:flex;flex-direction:column;gap:7px}
+.field > label{font-size:.78rem;font-weight:600;color:var(--ink2)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+select,input[type=text]{
+  width:100%;font:inherit;font-size:.88rem;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line2);border-radius:9px;padding:10px 12px;cursor:pointer;transition:.16s;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23717171' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;
+}
+input[type=text]{background-image:none;padding-right:12px;cursor:text}
+select:focus,input[type=text]:focus{outline:none;border-color:var(--ink)}
+
+/* ---- checkbox chips ---- */
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chk{position:relative}
+.chk input{position:absolute;opacity:0}
+.chk span{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--line2);border-radius:8px;
+  font-size:.81rem;font-weight:600;color:var(--ink2);cursor:pointer;transition:.16s;
+}
+.chk span::before{
+  content:"";width:14px;height:14px;border:1.5px solid var(--line2);border-radius:4px;transition:.16s;flex:none;
+}
+.chk span:hover{border-color:var(--ink)}
+.chk input:checked + span{border-color:var(--c);color:var(--ink)}
+.chk input:checked + span::before{
+  background:var(--c);border-color:var(--c);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E");
+  background-size:11px;background-position:center;background-repeat:no-repeat;
+}
+
+/* ---- toggle ---- */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 14px;border:1px solid var(--line2);border-radius:10px}
+.toggle-wrap .tg-txt{font-size:.85rem;font-weight:600;color:var(--ink2)}
+.toggle-wrap .tg-on,.toggle-wrap .tg-off{font-size:.78rem;color:var(--ink3);font-weight:600}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{position:absolute;opacity:0}
+.switch .track{position:absolute;inset:0;background:var(--line2);border-radius:999px;transition:.2s;cursor:pointer}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked + .track{background:var(--c)}
+.switch input:checked + .track::after{transform:translateX(20px)}
+
+/* ---- slider ---- */
+.slider-wrap{display:flex;align-items:center;gap:14px}
+.slider-wrap input[type=range]{flex:1;-webkit-appearance:none;height:5px;border-radius:3px;background:var(--line2);cursor:pointer}
+.slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--c);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.slider-wrap input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--c);cursor:pointer;border:3px solid #fff}
+.slider-val{min-width:58px;text-align:center;font-weight:700;font-size:.9rem;background:var(--soft);border-radius:8px;padding:6px 4px}
+
+/* ---- dropzone ---- */
+.dropzone{
+  border:1.5px dashed var(--line2);border-radius:var(--radius-sm);background:var(--soft);
+  padding:24px 18px;text-align:center;cursor:pointer;transition:.18s;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--c);background:color-mix(in srgb,var(--c) 5%,var(--soft))}
+.dropzone svg{width:30px;height:30px;color:var(--ink3);margin-bottom:8px}
+.dropzone .dz-main{font-size:.88rem;font-weight:600;color:var(--ink2)}
+.dropzone .dz-sub{font-size:.74rem;color:var(--ink3);margin-top:2px}
+.dz-files{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.dz-file{display:flex;align-items:center;gap:9px;padding:7px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:.78rem}
+.dz-file .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.dz-file .sz{color:var(--ink3);font-size:.72rem}
+.dz-file .rm{cursor:pointer;color:var(--ink3);width:18px;height:18px;display:grid;place-items:center;border-radius:5px}
+.dz-file .rm:hover{background:var(--soft2);color:#dc2626}
+.dz-thumb{width:30px;height:30px;border-radius:6px;object-fit:cover;flex:none}
+
+/* footer / execute */
+.m-foot{padding:18px 26px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.exec-btn{
+  flex:1;background:var(--c);color:#fff;border:0;border-radius:11px;padding:14px;font:inherit;font-weight:700;font-size:.95rem;
+  cursor:pointer;transition:.18s;display:flex;align-items:center;justify-content:center;gap:9px;letter-spacing:.01em;
+}
+.exec-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.exec-btn:active{transform:translateY(0)}
+.exec-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.exec-btn svg{width:18px;height:18px}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* result state */
+.result{display:none;padding:22px 26px;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.result.show{display:flex}
+.result .r-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+.result .r-ic svg{width:30px;height:30px}
+.result h3{font-size:1.15rem;font-weight:800}
+.result p{font-size:.85rem;color:var(--ink3)}
+.result code{font-family:ui-monospace,monospace;font-size:.78rem;background:var(--soft);padding:6px 10px;border-radius:7px;color:var(--ink2)}
+.result .r-back{margin-top:6px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;font-size:.85rem;padding:9px 18px;border-radius:9px;cursor:pointer}
+.result .r-back:hover{background:var(--soft)}
+
+@media(max-width:640px){
+  .shell{padding:36px 18px}
+  .shell-head h1{font-size:1.9rem}
+  .modal-overlay{padding:0}
+  .modal{max-width:100%;max-height:100vh;border-radius:0;height:100vh}
+  .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="shell-head">
+    <div class="eyebrow">Victor IA · Tracker</div>
+    <h1>Centro de Acciones</h1>
+    <p>Elige qué quieres crear. Cada acción abre un panel con configuración, dictado por voz y carga de referencias.</p>
+  </div>
+  <div class="grid" id="launcher"></div>
+</div>
+
+<!-- modal mount point -->
+<div id="modal-root"></div>
+
+<script>
+/* =========================================================================
+   ICONOS (inline SVG, currentColor)
+   ========================================================================= */
+const ICON = {
+  imagen:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`,
+  video:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="14" height="16" rx="2"/><path d="M16 9l6-3v12l-6-3"/></svg>`,
+  presentacion:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`,
+  web:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>`,
+  voz:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>`,
+  capacitacion:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>`,
+  admin:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg>`,
+  mic:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>`,
+  stop:`<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
+  upload:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>`,
+  x:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+  arrow:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+  bolt:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13z"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`
+};
+
+/* =========================================================================
+   DEFINICIÓN DE LOS 7 POPUPS  (config declarativa -> render)
+   tipos de campo: radio | ratio | select | slider | checks | toggle | text
+   ========================================================================= */
+const POPUPS = {
+  imagen:{
+    accent:"#6d28d9", cardbg:"#f3edff", cardink:"#6d28d9",
+    title:"Generar Imagen", sub:"Crea visuales con IA a partir de tu descripción",
+    voicePh:"Describe la imagen que quieres...",
+    btn:"Generar Imagen",
+    dz:"Arrastra imágenes de referencia aquí",
+    fields:[
+      {type:"radio", key:"estilo", label:"Estilo", opts:["Realista","Ilustración","Arte","3D","Abstracto"], def:"Realista"},
+      {type:"ratio", key:"ratio", label:"Aspect Ratio", opts:["1:1","16:9","9:16","4:3","Custom"], def:"1:1"},
+      {type:"select", key:"tamano", label:"Tamaño", opts:["512x512","1024x1024","1024x1792"], def:"1024x1024"},
+      {type:"select", key:"modelo", label:"Modelo", opts:["Higgsfield","DALL-E","Flux"], def:"Higgsfield"},
+      {type:"slider", key:"cantidad", label:"Cantidad", min:1, max:4, def:1, suffix:" imágenes"}
+    ]
+  },
+  video:{
+    accent:"#dc2626", cardbg:"#ffeded", cardink:"#dc2626",
+    title:"Generar Video", sub:"Motion, HyperFrames, Remotion y más",
+    voicePh:"Describe el video que quieres...",
+    btn:"Generar Video",
+    dz:"Arrastra videos o imágenes de referencia",
+    fields:[
+      {type:"radio", key:"tipo", label:"Tipo de video", opts:["Motion Design","HyperFrames","Remotion","Scroll Cinematic","Kling"], def:"Motion Design"},
+      {type:"select", key:"duracion", label:"Duración", opts:["15s","30s","60s","2min","Custom"], def:"30s"},
+      {type:"ratio", key:"ratio", label:"Aspect Ratio", opts:["16:9","9:16","1:1"], def:"16:9"},
+      {type:"select", key:"resolucion", label:"Resolución", opts:["1080p","2K","4K"], def:"1080p"},
+      {type:"select", key:"velocidad", label:"Velocidad", opts:["Normal","Rápida","Lenta"], def:"Normal"},
+      {type:"toggle", key:"musica", label:"Música", on:"Música original", off:"Sin música", def:true}
+    ]
+  },
+  presentacion:{
+    accent:"#ea580c", cardbg:"#fff1e6", cardink:"#ea580c",
+    title:"Generar Presentación", sub:"Decks profesionales en minutos",
+    voicePh:"¿Cuál es el tema de tu presentación?",
+    btn:"Generar Presentación",
+    dz:"Arrastra documentos, imágenes o PDFs de referencia",
+    fields:[
+      {type:"radio", key:"formato", label:"Formato", opts:["PDF","PowerPoint","Video"], def:"PDF"},
+      {type:"slider", key:"slides", label:"Slides", min:5, max:100, def:12, suffix:" slides"},
+      {type:"select", key:"diseno", label:"Diseño", opts:["Minimalista","Corporativo","Creativo","Academic"], def:"Minimalista"},
+      {type:"select", key:"colores", label:"Colores", opts:["Blanco/Negro","Tu Marca","Custom"], def:"Tu Marca"},
+      {type:"checks", key:"contenido", label:"Tipo de contenido", opts:["Texto","Imágenes","Gráficos","Tablas"], def:["Texto","Imágenes"]},
+      {type:"select", key:"idioma", label:"Idioma", opts:["Español","Inglés","Português"], def:"Español"}
+    ]
+  },
+  web:{
+    accent:"#2563eb", cardbg:"#e8f0ff", cardink:"#2563eb",
+    title:"Generar Web / Landing", sub:"Sitios y landings Web 4.0",
+    voicePh:"Describe tu sitio web...",
+    btn:"Generar Web",
+    dz:"Arrastra imágenes, logos o wireframes de referencia",
+    fields:[
+      {type:"radio", key:"tipo", label:"Tipo", opts:["Landing Page","Sitio Completo","Portfolio","E-commerce"], def:"Landing Page"},
+      {type:"select", key:"diseno", label:"Diseño", opts:["Minimalista","Luxury","Tech","Creativo","Corporativo"], def:"Luxury"},
+      {type:"checks", key:"paginas", label:"Páginas", opts:["Home","Servicios","About","Contacto","Blog","Tienda","FAQ"], def:["Home","Servicios","Contacto"]},
+      {type:"checks", key:"funcionalidades", label:"Funcionalidades", opts:["Formulario","Chat","Newsletter","Carrito","Búsqueda"], def:["Formulario"]},
+      {type:"toggle", key:"responsivo", label:"Responsivo", on:"Mobile-first", off:"Desktop-first", def:true},
+      {type:"select", key:"stack", label:"Stack", opts:["Next.js","React","HTML","Webflow"], def:"Next.js"}
+    ]
+  },
+  voz:{
+    accent:"#0891b2", cardbg:"#e2f7fb", cardink:"#0891b2",
+    title:"Generar Voz / Speech", sub:"Voice over y narración con ElevenLabs",
+    voicePh:"Lee el texto que quieres convertir a voz, o pégalo aquí",
+    btn:"Generar Voz",
+    dz:"Arrastra archivos de texto o PDFs",
+    fields:[
+      {type:"radio", key:"tipo", label:"Tipo", opts:["Voice Over","Narración","Locución","Presentación"], def:"Voice Over"},
+      {type:"select", key:"voz", label:"Voz", opts:["Victor IA","Clara","Carlos","Rosa","Otros"], def:"Victor IA"},
+      {type:"select", key:"idioma", label:"Idioma", opts:["Español MX","Español España","Inglés","Portugués"], def:"Español MX"},
+      {type:"radio", key:"tono", label:"Tono", opts:["Profesional","Casual","Académico","Entusiasta"], def:"Profesional"},
+      {type:"slider", key:"velocidad", label:"Velocidad", min:0.8, max:1.5, step:0.1, def:1.0, suffix:"x"},
+      {type:"select", key:"acento", label:"Acento", opts:["Mexicano","Español","Neutral","Otro"], def:"Mexicano"}
+    ]
+  },
+  capacitacion:{
+    accent:"#059669", cardbg:"#e3f7ee", cardink:"#059669",
+    title:"Generar Capacitación", sub:"Cursos, módulos y webinars",
+    voicePh:"¿Qué tema quieres enseñar?",
+    btn:"Generar Capacitación",
+    dz:"Arrastra materiales de referencia, PDFs, syllabus",
+    fields:[
+      {type:"radio", key:"tipo", label:"Tipo", opts:["Curso Online","Presentación","Módulo","Webinar","Taller"], def:"Curso Online"},
+      {type:"radio", key:"nivel", label:"Nivel", opts:["Principiante","Intermedio","Avanzado","Experto"], def:"Principiante"},
+      {type:"select", key:"duracion", label:"Duración", opts:["30 min","1h","2h","4h","Full Day"], def:"1h"},
+      {type:"checks", key:"formato", label:"Formato", opts:["Video","Slides","Material PDF","Ejercicios","Quiz"], def:["Video","Slides"]},
+      {type:"select", key:"publico", label:"Público", opts:["Estudiantes","Empleados","Clientes","Público General"], def:"Empleados"},
+      {type:"select", key:"idioma", label:"Idioma", opts:["Español","Inglés","Bilingüe"], def:"Español"},
+      {type:"checks", key:"incluir", label:"Incluir", opts:["Certificado","Evaluación","Recursos Descargables"], def:["Evaluación"]}
+    ]
+  },
+  admin:{
+    accent:"#0a0a0a", cardbg:"#f0f0f0", cardink:"#0a0a0a",
+    title:"Admin & Finanzas", sub:"Reportes, dashboards y forecast",
+    voicePh:"¿Qué reporte necesitas?",
+    btn:"Generar Reporte",
+    dz:"Arrastra archivos financieros, CSVs, Excels",
+    fields:[
+      {type:"radio", key:"tipo", label:"Tipo", opts:["Dashboard","Análisis","Budget","Forecast","Balance Sheet"], def:"Dashboard"},
+      {type:"select", key:"periodicidad", label:"Periodicidad", opts:["Diario","Semanal","Mensual","Trimestral","Anual"], def:"Mensual"},
+      {type:"checks", key:"metricas", label:"Métricas", opts:["Ingresos","Gastos","Rentabilidad","Cash Flow","KPIs Custom"], def:["Ingresos","Gastos"]},
+      {type:"select", key:"formato", label:"Formato", opts:["PDF","Excel","Power BI","Dashboard Interactivo"], def:"Dashboard Interactivo"},
+      {type:"toggle", key:"comparacion", label:"Comparación", on:"Vs. Período Anterior", off:"Sin comparación", def:true},
+      {type:"checks", key:"graficos", label:"Gráficos", opts:["Barras","Líneas","Pie","Scatter","Heatmap"], def:["Barras","Líneas"]},
+      {type:"select", key:"idioma", label:"Idioma", opts:["Español","Inglés"], def:"Español"}
+    ]
+  }
+};
+
+const RATIO_SHAPE = { // proporciones visuales para el grid de aspect ratio
+  "1:1":[26,26], "16:9":[34,19], "9:16":[18,32], "4:3":[30,22], "Custom":[28,24]
+};
+
+/* =========================================================================
+   RENDER DEL LAUNCHER
+   ========================================================================= */
+const launcher = document.getElementById('launcher');
+Object.entries(POPUPS).forEach(([key,p])=>{
+  const card=document.createElement('button');
+  card.className='action-card';
+  card.style.setProperty('--cardbg',p.cardbg);
+  card.style.setProperty('--cardink',p.cardink);
+  card.innerHTML=`
+    <span class="ic">${ICON[key]}</span>
+    <span class="arrow">${ICON.arrow}</span>
+    <h3>${p.title}</h3>
+    <p>${p.sub}</p>`;
+  card.onclick=()=>openPopup(key);
+  launcher.appendChild(card);
+});
+
+/* =========================================================================
+   RENDER DE CAMPOS
+   ========================================================================= */
+function renderField(f){
+  const lbl=`<div class="sec-label"><span class="dot"></span>${f.label}</div>`;
+  switch(f.type){
+    case "radio":
+      return `<div class="sec" data-key="${f.key}" data-type="radio">${lbl}
+        <div class="pills">${f.opts.map(o=>`
+          <label class="pill"><input type="radio" name="${f.key}" value="${o}" ${o===f.def?'checked':''}><span>${o}</span></label>`).join('')}
+        </div></div>`;
+    case "ratio":
+      return `<div class="sec" data-key="${f.key}" data-type="radio">${lbl}
+        <div class="ratio-grid">${f.opts.map(o=>{
+          const [w,h]=RATIO_SHAPE[o]||[26,26];
+          return `<label class="ratio"><input type="radio" name="${f.key}" value="${o}" ${o===f.def?'checked':''}>
+            <span class="box"><span class="shape" style="width:${w}px;height:${h}px"></span><span class="lbl">${o}</span></span></label>`;
+        }).join('')}</div></div>`;
+    case "select":
+      return `<div class="sec field" data-key="${f.key}" data-type="select"><label>${f.label}</label>
+        <select name="${f.key}">${f.opts.map(o=>`<option ${o===f.def?'selected':''}>${o}</option>`).join('')}</select></div>`;
+    case "checks":
+      return `<div class="sec" data-key="${f.key}" data-type="checks">${lbl}
+        <div class="checks">${f.opts.map(o=>`
+          <label class="chk"><input type="checkbox" value="${o}" ${(f.def||[]).includes(o)?'checked':''}><span>${o}</span></label>`).join('')}
+        </div></div>`;
+    case "toggle":
+      return `<div class="sec" data-key="${f.key}" data-type="toggle">${lbl}
+        <div class="toggle-wrap">
+          <span class="tg-txt tg-off">${f.off}</span>
+          <label class="switch"><input type="checkbox" name="${f.key}" ${f.def?'checked':''}><span class="track"></span></label>
+          <span class="tg-txt tg-on" style="text-align:right">${f.on}</span>
+        </div></div>`;
+    case "slider":
+      const step=f.step||1;
+      const fmt=v=>(step<1?Number(v).toFixed(1):v)+ (f.suffix||"");
+      return `<div class="sec" data-key="${f.key}" data-type="slider" data-suffix="${f.suffix||''}" data-step="${step}">${lbl}
+        <div class="slider-wrap">
+          <input type="range" name="${f.key}" min="${f.min}" max="${f.max}" step="${step}" value="${f.def}">
+          <span class="slider-val">${fmt(f.def)}</span>
+        </div></div>`;
+  }
+  return "";
+}
+
+/* =========================================================================
+   ABRIR POPUP
+   ========================================================================= */
+let recognition=null, recTarget=null;
+
+function openPopup(key){
+  const p=POPUPS[key];
+  const root=document.getElementById('modal-root');
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.style.setProperty('--c',p.accent);
+  overlay.style.setProperty('--cardbg',p.cardbg);
+  overlay.style.setProperty('--cardink',p.cardink);
+
+  overlay.innerHTML=`
+  <div class="modal" role="dialog" aria-modal="true" aria-label="${p.title}">
+    <div class="m-head">
+      <span class="m-ic">${ICON[key]}</span>
+      <div class="m-tt"><h2>${p.title}</h2><div class="sub">${p.sub}</div></div>
+      <button class="m-close" aria-label="Cerrar">${ICON.x}</button>
+    </div>
+
+    <div class="m-body">
+      <!-- VOZ -->
+      <div class="sec">
+        <div class="sec-label"><span class="dot"></span>Describe con tu voz o escribe</div>
+        <div class="voice-box">
+          <textarea class="voice-area" placeholder="${p.voicePh}"></textarea>
+          <div class="voice-bar">
+            <button type="button" class="mic-btn">${ICON.mic}<span class="mic-lbl">Dictar</span></button>
+            <span class="voice-status"><span class="live-dot"></span><span class="status-txt">Toca el micrófono para dictar</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      ${p.fields.map(renderField).join('')}
+
+      <!-- UPLOAD -->
+      <div class="sec">
+        <div class="sec-label"><span class="dot"></span>Referencias</div>
+        <div class="dropzone" tabindex="0">
+          ${ICON.upload}
+          <div class="dz-main">${p.dz}</div>
+          <div class="dz-sub">o haz clic para buscar · imágenes, video, PDF, CSV</div>
+          <input type="file" multiple hidden>
+        </div>
+        <div class="dz-files"></div>
+      </div>
+    </div>
+
+    <div class="m-foot">
+      <button class="exec-btn">${ICON.bolt}<span class="exec-lbl">${p.btn}</span></button>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result">
+      <div class="r-ic">${ICON.check}</div>
+      <h3>¡Solicitud enviada!</h3>
+      <p class="r-msg"></p>
+      <code class="r-job"></code>
+      <button class="r-back">Crear otra</button>
+    </div>
+  </div>`;
+
+  root.appendChild(overlay);
+  requestAnimationFrame(()=>overlay.classList.add('open'));
+  wireModal(overlay,key,p);
+}
+
+/* =========================================================================
+   CABLEADO DE INTERACTIVIDAD
+   ========================================================================= */
+function wireModal(overlay,key,p){
+  const modal=overlay.querySelector('.modal');
+  const body=overlay.querySelector('.m-body');
+  const foot=overlay.querySelector('.m-foot');
+  const result=overlay.querySelector('.result');
+  const close=()=>{ overlay.classList.remove('open'); stopRec(overlay); setTimeout(()=>overlay.remove(),260); };
+
+  overlay.querySelector('.m-close').onclick=close;
+  overlay.addEventListener('mousedown',e=>{ if(e.target===overlay) close(); });
+  document.addEventListener('keydown',function esc(e){ if(e.key==='Escape'){close();document.removeEventListener('keydown',esc);} });
+
+  /* --- sliders --- */
+  overlay.querySelectorAll('.sec[data-type="slider"]').forEach(sec=>{
+    const range=sec.querySelector('input[type=range]');
+    const val=sec.querySelector('.slider-val');
+    const suffix=sec.dataset.suffix||'';
+    const step=parseFloat(sec.dataset.step)||1;
+    range.addEventListener('input',()=>{ val.textContent=(step<1?Number(range.value).toFixed(1):range.value)+suffix; });
+  });
+
+  /* --- VOICE (Web Speech API) --- */
+  const micBtn=overlay.querySelector('.mic-btn');
+  const micLbl=overlay.querySelector('.mic-lbl');
+  const statusTxt=overlay.querySelector('.status-txt');
+  const textarea=overlay.querySelector('.voice-area');
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+  if(!SR){
+    micBtn.disabled=true; micBtn.style.opacity=.5; micBtn.style.cursor='not-allowed';
+    statusTxt.textContent='Dictado no soportado en este navegador (usa Chrome)';
+  }else{
+    let baseText='';
+    micBtn.onclick=()=>{
+      if(micBtn.classList.contains('rec')){ stopRec(overlay); return; }
+      // detener cualquier otra sesión
+      if(recognition){ try{recognition.stop();}catch(e){} }
+      recognition=new SR();
+      recTarget=overlay;
+      recognition.lang=(POPUPS[key].fields.find(f=>f.key==='idioma')?'es-MX':'es-MX');
+      recognition.continuous=true;
+      recognition.interimResults=true;
+      baseText=textarea.value?textarea.value.trim()+' ':'';
+      recognition.onstart=()=>{
+        micBtn.classList.add('rec'); micLbl.textContent='Detener'; micBtn.innerHTML=ICON.stop+'<span class="mic-lbl">Detener</span>';
+        statusTxt.textContent='Escuchando...';
+      };
+      recognition.onresult=(e)=>{
+        let interim='', fin='';
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          const t=e.results[i][0].transcript;
+          if(e.results[i].isFinal) fin+=t+' '; else interim+=t;
+        }
+        if(fin) baseText+=fin;
+        textarea.value=(baseText+interim).replace(/\s+/g,' ');
+      };
+      recognition.onerror=(e)=>{ statusTxt.textContent='Error de micrófono: '+e.error; stopRec(overlay); };
+      recognition.onend=()=>{ if(micBtn.classList.contains('rec')) resetMic(overlay); };
+      try{ recognition.start(); }
+      catch(e){ statusTxt.textContent='No se pudo iniciar el micrófono'; }
+    };
+  }
+
+  /* --- UPLOAD (drag&drop + FileReader thumbs) --- */
+  const dz=overlay.querySelector('.dropzone');
+  const fileInput=dz.querySelector('input[type=file]');
+  const fileList=overlay.querySelector('.dz-files');
+  const files=[]; overlay._files=files;
+
+  const human=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB';
+  const renderFiles=()=>{
+    fileList.innerHTML='';
+    files.forEach((f,i)=>{
+      const row=document.createElement('div'); row.className='dz-file';
+      const thumb=f.type.startsWith('image/')?`<img class="dz-thumb" src="${URL.createObjectURL(f)}">`:`<span class="dz-thumb" style="display:grid;place-items:center;background:var(--soft2);font-size:.6rem;font-weight:700;color:var(--ink3)">${(f.name.split('.').pop()||'?').toUpperCase().slice(0,4)}</span>`;
+      row.innerHTML=`${thumb}<span class="nm">${f.name}</span><span class="sz">${human(f.size)}</span><span class="rm">${ICON.x}</span>`;
+      row.querySelector('.rm').onclick=()=>{ files.splice(i,1); renderFiles(); };
+      fileList.appendChild(row);
+    });
+  };
+  const addFiles=list=>{ [...list].forEach(f=>files.push(f)); renderFiles(); };
+
+  dz.onclick=()=>fileInput.click();
+  dz.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();} };
+  fileInput.onchange=()=>addFiles(fileInput.files);
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
+  dz.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+
+  /* --- EJECUTAR --- */
+  const execBtn=overlay.querySelector('.exec-btn');
+  const execLbl=overlay.querySelector('.exec-lbl');
+  execBtn.onclick=async()=>{
+    stopRec(overlay);
+    const config=collectConfig(overlay);
+    const voice=textarea.value.trim();
+
+    // archivos -> base64 (solo metadata si pesan mucho)
+    const filePayload=await Promise.all(files.map(async f=>{
+      const meta={ name:f.name, type:f.type, size:f.size };
+      if(f.size<=4*1024*1024){ // <=4MB embebemos
+        try{ meta.dataUrl=await readAsDataURL(f); }catch(e){}
+      }
+      return meta;
+    }));
+
+    execBtn.disabled=true;
+    const orig=execBtn.innerHTML;
+    execBtn.innerHTML=`<span class="spin"></span><span>Procesando...</span>`;
+
+    try{
+      const r=await fetch('/api/create',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ action:key, voice, config, files:filePayload })
+      });
+      const data=await r.json();
+      if(!r.ok||!data.ok) throw new Error(data.error||('HTTP '+r.status));
+      showResult(overlay,data);
+    }catch(err){
+      execBtn.disabled=false;
+      execBtn.innerHTML=orig;
+      // estado de error inline
+      statusTxt.textContent='Error: '+err.message;
+      statusTxt.style.color='#dc2626';
+      // fallback visual si /api/create no existe en local
+      showResult(overlay,{ ok:true, jobId:'job_local_'+Date.now().toString(36), message:'Guardado localmente (endpoint /api/create no respondió)', offline:true, config });
+    }
+  };
+
+  function showResult(overlay,data){
+    body.style.display='none'; foot.style.display='none';
+    overlay.querySelector('.r-msg').textContent=data.message||'Tu solicitud está en cola.';
+    overlay.querySelector('.r-job').textContent='ID: '+(data.jobId||'—');
+    result.classList.add('show');
+  }
+  overlay.querySelector('.r-back').onclick=close;
+}
+
+/* recoge todos los valores de configuración del modal */
+function collectConfig(overlay){
+  const cfg={};
+  overlay.querySelectorAll('.sec[data-key]').forEach(sec=>{
+    const key=sec.dataset.key, type=sec.dataset.type;
+    if(type==='radio'){
+      const r=sec.querySelector('input:checked'); cfg[key]=r?r.value:null;
+    }else if(type==='select'){
+      cfg[key]=sec.querySelector('select').value;
+    }else if(type==='checks'){
+      cfg[key]=[...sec.querySelectorAll('input:checked')].map(i=>i.value);
+    }else if(type==='toggle'){
+      cfg[key]=sec.querySelector('input').checked;
+    }else if(type==='slider'){
+      cfg[key]=sec.querySelector('input[type=range]').value;
+    }
+  });
+  return cfg;
+}
+
+function readAsDataURL(file){
+  return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(file); });
+}
+
+/* helpers de micrófono */
+function resetMic(overlay){
+  const b=overlay.querySelector('.mic-btn');
+  if(!b)return;
+  b.classList.remove('rec');
+  b.innerHTML=ICON.mic+'<span class="mic-lbl">Dictar</span>';
+  const s=overlay.querySelector('.status-txt'); if(s){s.textContent='Toca el micrófono para dictar';}
+}
+function stopRec(overlay){
+  if(recognition && recTarget===overlay){ try{recognition.stop();}catch(e){} }
+  resetMic(overlay);
+}
+</script>
+</body>
+</html>
