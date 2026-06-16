@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca de Activos — Victor IA</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:         #0a0e1a;
+      --surface:    #111827;
+      --surface2:   #1a2235;
+      --border:     rgba(255,214,10,0.1);
+      --border2:    rgba(255,255,255,0.06);
+      --accent:     #ffd60a;
+      --accent-dim: rgba(255,214,10,0.12);
+      --text:       #e0e6ff;
+      --text2:      #a0a6c0;
+      --text3:      #5a6070;
+      --red:        #ff4b4b;
+      --green:      #22c55e;
+      --radius:     10px;
+      --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────────────── */
+    .header {
+      background: rgba(10,14,26,0.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-back {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text2);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      transition: color var(--transition);
+    }
+    .header-back:hover { color: var(--accent); }
+    .header-back svg { width: 16px; height: 16px; }
+
+    .header-divider {
+      width: 1px; height: 24px;
+      background: var(--border2);
+    }
+
+    .header-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      flex: 1;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: none;
+      transition: all var(--transition);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0e1a;
+    }
+    .btn-primary:hover { background: #ffe44d; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255,214,10,0.3); }
+
+    .btn-ghost {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,214,10,0.2); border-color: rgba(255,214,10,0.3); }
+
+    .btn-danger {
+      background: rgba(255,75,75,0.1);
+      color: var(--red);
+      border: 1px solid rgba(255,75,75,0.2);
+    }
+    .btn-danger:hover { background: rgba(255,75,75,0.2); }
+
+    /* ── Main Layout ────────────────────────────────────────────────────── */
+    .main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    /* ── Toolbar: search + filters ──────────────────────────────────────── */
+    .toolbar {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3);
+      width: 16px; height: 16px;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 0.55rem 0.75rem 0.55rem 2.2rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .search-input::placeholder { color: var(--text3); }
+    .search-input:focus { border-color: rgba(255,214,10,0.4); }
+
+    .date-input {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      outline: none;
+      cursor: pointer;
+      transition: border-color var(--transition);
+    }
+    .date-input:focus { border-color: rgba(255,214,10,0.4); }
+
+    .date-sep { color: var(--text3); font-size: 0.75rem; }
+
+    /* ── Category Tabs ──────────────────────────────────────────────────── */
+    .category-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      color: var(--text2);
+      transition: all var(--transition);
+    }
+    .cat-pill:hover { border-color: rgba(255,214,10,0.3); color: var(--text); }
+    .cat-pill.active {
+      background: var(--accent);
+      color: #0a0e1a;
+      border-color: var(--accent);
+    }
+    .cat-pill .count {
+      background: rgba(0,0,0,0.15);
+      border-radius: 999px;
+      padding: 0 0.4rem;
+      font-size: 0.65rem;
+      line-height: 1.6;
+    }
+    .cat-pill.active .count { background: rgba(0,0,0,0.25); }
+
+    /* ── Stats Bar ───────────────────────────────────────────────────────── */
+    .stats-bar {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.75rem;
+      color: var(--text2);
+      align-items: center;
+    }
+    .stats-bar strong { color: var(--accent); }
+    .stats-bar .dot { color: var(--text3); }
+
+    /* ── Grid ─────────────────────────────────────────────────────────────── */
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    /* ── Asset Card ──────────────────────────────────────────────────────── */
+    .asset-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: all var(--transition);
+      position: relative;
+    }
+    .asset-card:hover {
+      border-color: var(--border);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    /* Thumbnail area */
+    .card-thumb {
+      width: 100%;
+      height: 150px;
+      background: var(--surface2);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-thumb .thumb-icon {
+      font-size: 2.5rem;
+      opacity: 0.4;
+      user-select: none;
+    }
+    .card-thumb .cat-badge {
+      position: absolute;
+      top: 0.5rem;
+      left: 0.5rem;
+      background: rgba(10,14,26,0.85);
+      border: 1px solid var(--border2);
+      border-radius: 4px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      padding: 0.2rem 0.5rem;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Card body */
+    .card-body {
+      padding: 0.875rem;
+    }
+    .card-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--text3);
+      margin-bottom: 0.75rem;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .card-actions a,
+    .card-actions button {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all var(--transition);
+      border: none;
+    }
+    .btn-download {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--border) !important;
+    }
+    .btn-download:hover { background: rgba(255,214,10,0.2); }
+
+    .btn-del {
+      background: rgba(255,75,75,0.08);
+      color: #ff6b6b;
+      border: 1px solid rgba(255,75,75,0.15) !important;
+    }
+    .btn-del:hover { background: rgba(255,75,75,0.18); }
+
+    /* ── Skeleton loading ─────────────────────────────────────────────────── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .skeleton-thumb { width: 100%; height: 150px; }
+    .skeleton-body { padding: 0.875rem; }
+    .skeleton-line { height: 12px; margin-bottom: 8px; border-radius: 4px; }
+    .skeleton-line.short { width: 60%; }
+    .skeleton-line.medium { width: 80%; }
+
+    /* ── Empty state ─────────────────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--text3);
+      grid-column: 1 / -1;
+    }
+    .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.3; }
+    .empty-title { font-size: 1.1rem; font-weight: 700; color: var(--text2); margin-bottom: 0.5rem; }
+    .empty-sub { font-size: 0.82rem; max-width: 320px; margin: 0 auto 1.5rem; }
+
+    /* ── Toast notification ───────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      max-width: 340px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: rgba(34,197,94,0.3); }
+    .toast.error   { border-color: rgba(255,75,75,0.3); }
+
+    /* ── Confirm modal ────────────────────────────────────────────────────── */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .confirm-overlay.show { display: flex; }
+    .confirm-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    .confirm-box h3 { font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .confirm-box p  { font-size: 0.82rem; color: var(--text2); margin-bottom: 1.5rem; line-height: 1.5; }
+    .confirm-actions { display: flex; gap: 0.75rem; }
+    .confirm-actions button { flex: 1; }
+
+    /* ── Upload drop area (en modal) ──────────────────────────────────────── */
+    .upload-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .upload-modal-overlay.show { display: flex; }
+    .upload-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+    }
+    .upload-modal h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .upload-modal h3 button {
+      background: none;
+      border: none;
+      color: var(--text3);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: color var(--transition);
+    }
+    .upload-modal h3 button:hover { color: var(--text); }
+
+    .dropzone {
+      border: 2px dashed var(--border2);
+      border-radius: 8px;
+      padding: 2.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--transition);
+      margin-bottom: 1rem;
+    }
+    .dropzone.drag-over { border-color: var(--accent); background: var(--accent-dim); }
+    .dropzone-icon { font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.5; }
+    .dropzone p { font-size: 0.8rem; color: var(--text2); }
+    .dropzone p strong { color: var(--accent); }
+    .dropzone input { display: none; }
+
+    .upload-field {
+      margin-bottom: 0.75rem;
+    }
+    .upload-field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text2);
+      margin-bottom: 0.35rem;
+    }
+    .upload-field input,
+    .upload-field select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .upload-field input:focus,
+    .upload-field select:focus { border-color: rgba(255,214,10,0.4); }
+    .upload-field select option { background: #111827; }
+
+    /* ── Responsive ──────────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .header { flex-wrap: wrap; gap: 0.75rem; }
+      .main { padding: 1rem; }
+      .assets-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      .card-thumb { height: 120px; }
+      .toolbar { gap: 0.5rem; }
+      .category-tabs { gap: 0.4rem; }
+      .cat-pill { font-size: 0.68rem; padding: 0.35rem 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ────────────────────────────────────────────────────────────── -->
+<header class="header">
+  <a class="header-back" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    Dashboard
+  </a>
+  <div class="header-divider"></div>
+  <div class="header-title">🗂️ Mi Biblioteca de Activos</div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="openUploadModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Subir activo
+    </button>
+    <a class="btn btn-primary" href="/popups.html">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Crear nuevo
+    </a>
+  </div>
+</header>
+
+<!-- ── Main ──────────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input class="search-input" id="search-input" type="text" placeholder="Buscar activos…" oninput="onSearchChange()" autocomplete="off">
+    </div>
+    <input class="date-input" id="date-from" type="date" title="Desde" onchange="loadAssets()">
+    <span class="date-sep">→</span>
+    <input class="date-input" id="date-to" type="date" title="Hasta" onchange="loadAssets()">
+  </div>
+
+  <!-- Categories -->
+  <div class="category-tabs" id="category-tabs">
+    <!-- generado por JS -->
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar" id="stats-bar">
+    <span>Cargando activos…</span>
+  </div>
+
+  <!-- Grid -->
+  <div class="assets-grid" id="assets-grid">
+    <!-- Skeletons -->
+    <div class="skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton-body"><div class="skeleton skeleton-line medium"></div><div class="skeleton skeleton-line short"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton-body"><div class="skeleton skeleton-line medium"></div><div class="skeleton skeleton-line short"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton-body"><div class="skeleton skeleton-line medium"></div><div class="skeleton skeleton-line short"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton-body"><div class="skeleton skeleton-line medium"></div><div class="skeleton skeleton-line short"></div></div></div>
+  </div>
+
+</main>
+
+<!-- ── Confirm delete modal ───────────────────────────────────────────────── -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>¿Eliminar activo?</h3>
+    <p id="confirm-message">Esta acción es permanente y no se puede deshacer.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger" id="confirm-ok-btn" onclick="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Upload modal ───────────────────────────────────────────────────────── -->
+<div class="upload-modal-overlay" id="upload-modal-overlay">
+  <div class="upload-modal">
+    <h3>
+      Subir activo
+      <button onclick="closeUploadModal()">✕</button>
+    </h3>
+
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+      <input type="file" id="file-input" multiple onchange="onFilesSelected(this.files)">
+      <div class="dropzone-icon">📁</div>
+      <p>Arrastra archivos aquí o <strong>haz clic para seleccionar</strong></p>
+      <p style="margin-top:0.35rem;font-size:0.72rem;color:#5a6070">Imágenes, videos, audio, documentos</p>
+    </div>
+
+    <div class="upload-field">
+      <label>Nombre del activo</label>
+      <input type="text" id="upload-name" placeholder="Ej: Victor IA Hero Banner">
+    </div>
+
+    <div class="upload-field">
+      <label>Categoría</label>
+      <select id="upload-category">
+        <option value="imagenes">Imágenes</option>
+        <option value="videos">Videos</option>
+        <option value="presentaciones">Presentaciones</option>
+        <option value="voice_overs">Voice Overs</option>
+        <option value="musica">Música</option>
+        <option value="documentos">Documentos</option>
+        <option value="otros">Otros</option>
+      </select>
+    </div>
+
+    <div class="upload-field">
+      <label>URL del archivo <span style="color:#5a6070;text-transform:none">(si ya está en CDN)</span></label>
+      <input type="url" id="upload-url" placeholder="https://res.cloudinary.com/...">
+    </div>
+
+    <div style="display:flex;gap:0.75rem;margin-top:1rem">
+      <button class="btn btn-ghost" onclick="closeUploadModal()" style="flex:1">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitUpload()" style="flex:2" id="upload-btn">Guardar en biblioteca</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ──────────────────────────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────────────────
+const CATEGORIES = [
+  { id: 'todos',          label: 'Todos',          icon: '✦' },
+  { id: 'imagenes',       label: 'Imágenes',        icon: '🖼️' },
+  { id: 'videos',         label: 'Videos',          icon: '🎬' },
+  { id: 'presentaciones', label: 'Presentaciones',  icon: '📊' },
+  { id: 'voice_overs',    label: 'Voice Overs',     icon: '🎙️' },
+  { id: 'musica',         label: 'Música',          icon: '🎵' },
+  { id: 'documentos',     label: 'Documentos',      icon: '📄' },
+  { id: 'otros',          label: 'Otros',           icon: '📦' },
+];
+
+const CAT_ICONS = {
+  imagenes: '🖼️', videos: '🎬', presentaciones: '📊',
+  voice_overs: '🎙️', musica: '🎵', documentos: '📄', otros: '📦'
+};
+
+// ── State ────────────────────────────────────────────────────────────────────
+let currentCategory = 'todos';
+let allAssets = [];
+let deleteTargetId = null;
+let deleteTargetName = '';
+let searchTimeout = null;
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderCategories();
+  loadAssets();
+  setupDropzone();
+});
+
+// ── Category pills ────────────────────────────────────────────────────────────
+function renderCategories(counts = {}) {
+  const tabs = document.getElementById('category-tabs');
+  tabs.innerHTML = CATEGORIES.map(cat => {
+    const n = cat.id === 'todos'
+      ? Object.values(counts).reduce((a, b) => a + b, 0)
+      : (counts[cat.id] || 0);
+    const countHtml = n > 0 ? `<span class="count">${n}</span>` : '';
+    return `<button class="cat-pill${currentCategory === cat.id ? ' active' : ''}" onclick="setCategory('${cat.id}')">
+      ${cat.icon} ${cat.label}${countHtml}
+    </button>`;
+  }).join('');
+}
+
+function setCategory(catId) {
+  currentCategory = catId;
+  loadAssets();
+}
+
+// ── Load assets ───────────────────────────────────────────────────────────────
+async function loadAssets() {
+  const search = document.getElementById('search-input').value.trim();
+  const from   = document.getElementById('date-from').value;
+  const to     = document.getElementById('date-to').value;
+
+  renderCategories(); // re-render con active correcto
+
+  const params = new URLSearchParams({ limit: 100 });
+  if (currentCategory !== 'todos') params.set('category', currentCategory);
+  if (search) params.set('search', search);
+  if (from)   params.set('from', from);
+  if (to)     params.set('to', to);
+
+  try {
+    const res = await fetch(`/api/library?${params}`);
+    const data = await res.json();
+    allAssets = data.assets || [];
+    renderGrid(allAssets);
+    updateStats(allAssets);
+    renderCategories(computeCounts(allAssets, data.total));
+  } catch (e) {
+    console.error(e);
+    showError('Error al cargar activos. Verifica la conexión.');
+    document.getElementById('assets-grid').innerHTML =
+      `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Error de conexión</div><div class="empty-sub">No se pudo cargar la biblioteca. Recarga la página.</div></div>`;
+  }
+}
+
+function computeCounts(assets, total) {
+  const counts = {};
+  assets.forEach(a => { counts[a.category] = (counts[a.category] || 0) + 1; });
+  return counts;
+}
+
+// ── Render grid ───────────────────────────────────────────────────────────────
+function renderGrid(assets) {
+  const grid = document.getElementById('assets-grid');
+  if (!assets.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">${CAT_ICONS[currentCategory] || '📦'}</div>
+        <div class="empty-title">No hay activos aún</div>
+        <div class="empty-sub">Crea algo nuevo en los popups o sube un archivo directamente.</div>
+        <a class="btn btn-primary" href="/popups.html">+ Crear activo</a>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = assets.map(asset => renderCard(asset)).join('');
+}
+
+function renderCard(asset) {
+  const icon = CAT_ICONS[asset.category] || '📦';
+  const catLabel = CATEGORIES.find(c => c.id === asset.category)?.label || asset.category;
+  const date = formatDate(asset.created_at);
+  const size = formatSize(asset.file_size);
+
+  let thumbHtml = '';
+  if (asset.thumbnail_url) {
+    thumbHtml = `<img src="${escapeHtml(asset.thumbnail_url)}" alt="${escapeHtml(asset.original_name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="thumb-icon" style="display:none">${icon}</div>`;
+  } else if (asset.mime_type && asset.mime_type.startsWith('image/') && asset.storage_url && !asset.storage_url.startsWith('#')) {
+    thumbHtml = `<img src="${escapeHtml(asset.storage_url)}" alt="${escapeHtml(asset.original_name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="thumb-icon" style="display:none">${icon}</div>`;
+  } else {
+    thumbHtml = `<div class="thumb-icon">${icon}</div>`;
+  }
+
+  const downloadable = asset.storage_url && asset.storage_url !== '#';
+
+  return `<div class="asset-card" data-id="${asset.id}">
+    <div class="card-thumb">
+      ${thumbHtml}
+      <div class="cat-badge">${catLabel}</div>
+    </div>
+    <div class="card-body">
+      <div class="card-name" title="${escapeHtml(asset.original_name)}">${escapeHtml(asset.original_name)}</div>
+      <div class="card-meta">
+        <span>${date}</span>
+        <span>${size}</span>
+      </div>
+      <div class="card-actions">
+        ${downloadable
+          ? `<a class="btn-download" href="${escapeHtml(asset.storage_url)}" download="${escapeHtml(asset.filename)}" target="_blank">
+               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+               Descargar
+             </a>`
+          : `<span class="btn-download" style="opacity:0.4;cursor:not-allowed">Sin URL</span>`
+        }
+        <button class="btn-del" onclick="askDelete('${asset.id}','${escapeAttr(asset.original_name)}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Stats bar ─────────────────────────────────────────────────────────────────
+function updateStats(assets) {
+  const bar = document.getElementById('stats-bar');
+  const total = assets.length;
+  const catLabel = currentCategory === 'todos' ? 'todos' : (CATEGORIES.find(c=>c.id===currentCategory)?.label || currentCategory);
+  const totalSize = assets.reduce((sum, a) => sum + (a.file_size || 0), 0);
+  bar.innerHTML = `<strong>${total}</strong> activo${total !== 1 ? 's' : ''} en <span style="color:var(--text)">${catLabel}</span> <span class="dot">·</span> ${formatSize(totalSize)} total`;
+}
+
+// ── Search debounce ───────────────────────────────────────────────────────────
+function onSearchChange() {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(loadAssets, 350);
+}
+
+// ── Delete flow ───────────────────────────────────────────────────────────────
+function askDelete(id, name) {
+  deleteTargetId = id;
+  deleteTargetName = name;
+  document.getElementById('confirm-message').textContent = `¿Eliminar "${name}"? Esta acción es permanente.`;
+  document.getElementById('confirm-overlay').classList.add('show');
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('show');
+  deleteTargetId = null;
+}
+
+async function confirmDelete() {
+  if (!deleteTargetId) return;
+  const btn = document.getElementById('confirm-ok-btn');
+  btn.disabled = true;
+  btn.textContent = 'Eliminando…';
+
+  try {
+    const res = await fetch('/api/library-delete', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileId: deleteTargetId })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      // Remover de la UI sin recargar
+      const card = document.querySelector(`.asset-card[data-id="${deleteTargetId}"]`);
+      if (card) { card.style.transition = 'all 0.3s'; card.style.opacity = '0'; card.style.transform = 'scale(0.95)'; setTimeout(() => { card.remove(); updateAfterDelete(); }, 300); }
+      showToast(`✓ "${deleteTargetName}" eliminado`, 'success');
+    } else {
+      showToast(`Error: ${data.error || 'No se pudo eliminar'}`, 'error');
+    }
+  } catch (e) {
+    showToast('Error de conexión al eliminar', 'error');
+  } finally {
+    closeConfirm();
+    btn.disabled = false;
+    btn.textContent = 'Eliminar';
+  }
+}
+
+function updateAfterDelete() {
+  allAssets = allAssets.filter(a => a.id !== deleteTargetId);
+  updateStats(allAssets);
+  if (document.querySelectorAll('.asset-card').length === 0) renderGrid([]);
+}
+
+// ── Upload modal ──────────────────────────────────────────────────────────────
+function openUploadModal() { document.getElementById('upload-modal-overlay').classList.add('show'); }
+function closeUploadModal() {
+  document.getElementById('upload-modal-overlay').classList.remove('show');
+  document.getElementById('upload-name').value = '';
+  document.getElementById('upload-url').value = '';
+  document.getElementById('file-input').value = '';
+  document.getElementById('dropzone').querySelector('p').textContent = 'Arrastra archivos aquí o haz clic para seleccionar';
+}
+
+function setupDropzone() {
+  const zone = document.getElementById('dropzone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    onFilesSelected(e.dataTransfer.files);
+  });
+}
+
+function onFilesSelected(files) {
+  if (!files || !files.length) return;
+  const file = files[0];
+  document.getElementById('upload-name').value = document.getElementById('upload-name').value || file.name.replace(/\.[^.]+$/, '');
+  document.getElementById('dropzone').querySelector('p').innerHTML = `<strong style="color:var(--accent)">📎 ${file.name}</strong> (${formatSize(file.size)})`;
+
+  // Auto-detect category
+  const sel = document.getElementById('upload-category');
+  if (file.type.startsWith('image/')) sel.value = 'imagenes';
+  else if (file.type.startsWith('video/')) sel.value = 'videos';
+  else if (file.type === 'audio/mpeg' || file.type === 'audio/wav' || file.type === 'audio/mp4') sel.value = 'voice_overs';
+  else if (file.type === 'text/html') sel.value = 'presentaciones';
+  else if (file.type === 'application/pdf' || file.type.includes('document')) sel.value = 'documentos';
+}
+
+async function submitUpload() {
+  const name     = document.getElementById('upload-name').value.trim();
+  const category = document.getElementById('upload-category').value;
+  const url      = document.getElementById('upload-url').value.trim();
+  const fileInput = document.getElementById('file-input');
+  const file = fileInput.files[0];
+
+  if (!name) { showToast('Ingresa un nombre para el activo', 'error'); return; }
+  if (!url && !file) { showToast('Ingresa una URL o selecciona un archivo', 'error'); return; }
+
+  const btn = document.getElementById('upload-btn');
+  btn.disabled = true;
+  btn.textContent = 'Guardando…';
+
+  const payload = {
+    filename:      file ? file.name : (url.split('/').pop() || 'asset'),
+    original_name: name,
+    category,
+    mime_type:     file ? file.type : 'application/octet-stream',
+    file_size:     file ? file.size : 0,
+    storage_url:   url || '#',
+    thumbnail_url: '',
+    metadata:      {}
+  };
+
+  try {
+    const res = await fetch('/api/library-upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast(`✓ "${name}" guardado en biblioteca`, 'success');
+      closeUploadModal();
+      loadAssets();
+    } else {
+      showToast(`Error: ${data.error || 'No se pudo guardar'}`, 'error');
+    }
+  } catch (e) {
+    showToast('Error de conexión al guardar', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Guardar en biblioteca';
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function showError(msg) {
+  showToast(msg, 'error');
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatSize(bytes) {
+  if (!bytes || bytes === 0) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1048576) return `${(bytes/1024).toFixed(1)} KB`;
+  if (bytes < 1073741824) return `${(bytes/1048576).toFixed(1)} MB`;
+  return `${(bytes/1073741824).toFixed(2)} GB`;
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escapeAttr(str) {
+  return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+// Close overlay on outside click
+document.getElementById('confirm-overlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeConfirm(); });
+document.getElementById('upload-modal-overlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeUploadModal(); });
+</script>
+</body>
+</html>
