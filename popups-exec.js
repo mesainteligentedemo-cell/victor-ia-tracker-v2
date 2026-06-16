@@ -251,14 +251,22 @@ function openPopup(key){
     </div>
 
     <div class="m-body">
-      <!-- VOZ -->
+      <!-- PROMPT PRINCIPAL -->
       <div class="sec">
-        <div class="sec-label"><span class="dot"></span>Describe con tu voz o escribe</div>
+        <div class="sec-label"><span class="dot"></span>Tu Prompt (dicta o escribe)</div>
         <div class="voice-box">
           <textarea class="voice-area" placeholder="${p.voicePh}"></textarea>
           <div class="voice-bar">
+            <div class="lang-selector">
+              <select class="lang-select" name="voice-lang">
+                <option value="es-MX">🇲🇽 Español (MX)</option>
+                <option value="es-ES">🇪🇸 Español (España)</option>
+                <option value="en-US">🇺🇸 English (USA)</option>
+                <option value="en-GB">🇬🇧 English (UK)</option>
+              </select>
+            </div>
             <button type="button" class="mic-btn">${POPUP_ICON.mic}<span class="mic-lbl">Dictar</span></button>
-            <span class="voice-status"><span class="live-dot"></span><span class="status-txt">Toca el micrófono para dictar</span></span>
+            <span class="voice-status"><span class="live-dot"></span><span class="status-txt">Elige idioma y presiona el micrófono</span></span>
           </div>
         </div>
       </div>
@@ -266,16 +274,29 @@ function openPopup(key){
       <!-- CONFIG FIELDS -->
       ${p.fields.map(_renderField).join('')}
 
-      <!-- UPLOAD -->
+      <!-- UPLOAD COMPLETO -->
       <div class="sec">
-        <div class="sec-label"><span class="dot"></span>Referencias</div>
+        <div class="sec-label"><span class="dot"></span>Archivos & Referencias</div>
+        <div class="upload-info">
+          <strong>Tipos soportados:</strong><br/>
+          📷 Imágenes (JPG, PNG, WebP, GIF, SVG)<br/>
+          🎬 Videos (MP4, WebM, MOV, MKV)<br/>
+          🎵 Audio (MP3, WAV, M4A, OGG, FLAC)<br/>
+          📄 Docs (PDF, DOCX, TXT, XLSX, CSV)<br/>
+          🔗 URLs de referencias
+        </div>
         <div class="dropzone" tabindex="0">
           ${POPUP_ICON.upload}
-          <div class="dz-main">${p.dz}</div>
-          <div class="dz-sub">o haz clic para buscar · imágenes, video, PDF, CSV</div>
+          <div class="dz-main">Arrastra archivos aquí o clic para buscar</div>
+          <div class="dz-sub">Soporta múltiples tipos: documentos, imágenes, video, audio, hojas de cálculo</div>
           <input type="file" multiple hidden>
         </div>
         <div class="dz-files"></div>
+        <div class="url-input-section">
+          <label>O pega una URL de referencia:</label>
+          <input type="url" class="url-input" placeholder="https://ejemplo.com/archivo.pdf o enlace a Google Drive, Dropbox, etc." />
+          <button type="button" class="url-add-btn">+ Agregar URL</button>
+        </div>
       </div>
     </div>
 
@@ -380,7 +401,8 @@ function _wireModal(overlay, key, p){
     el.addEventListener('change', checkConditions);
   });
 
-  /* --- Web Speech API --- */
+  /* --- Web Speech API con selector de idioma --- */
+  const langSelect = overlay.querySelector('.lang-select');
   const micBtn    = overlay.querySelector('.mic-btn');
   const micLbl    = overlay.querySelector('.mic-lbl');
   const statusTxt = overlay.querySelector('.status-txt');
@@ -391,7 +413,7 @@ function _wireModal(overlay, key, p){
     micBtn.disabled = true;
     micBtn.style.opacity = '.5';
     micBtn.style.cursor = 'not-allowed';
-    statusTxt.textContent = 'Dictado no soportado (usa Chrome)';
+    statusTxt.textContent = 'Dictado no soportado (usa Chrome/Edge/Opera)';
   } else {
     let baseText = '';
     micBtn.onclick = () => {
@@ -400,7 +422,7 @@ function _wireModal(overlay, key, p){
 
       _recognition = new SR();
       _recTarget   = overlay;
-      _recognition.lang = 'es-MX';
+      _recognition.lang = langSelect ? langSelect.value : 'es-MX';
       _recognition.continuous     = true;
       _recognition.interimResults = true;
       baseText = textarea.value ? textarea.value.trim() + ' ' : '';
@@ -408,7 +430,7 @@ function _wireModal(overlay, key, p){
       _recognition.onstart = () => {
         micBtn.classList.add('rec');
         micBtn.innerHTML = POPUP_ICON.stop + '<span class="mic-lbl">Detener</span>';
-        statusTxt.textContent = 'Escuchando...';
+        statusTxt.textContent = 'Escuchando en ' + (langSelect.options[langSelect.selectedIndex].text || 'Español') + '...';
       };
       _recognition.onresult = e => {
         let interim='', fin='';
@@ -429,28 +451,54 @@ function _wireModal(overlay, key, p){
     };
   }
 
-  /* --- Upload drag & drop --- */
+  /* --- Upload drag & drop (sin restricción de tipos) --- */
   const dz        = overlay.querySelector('.dropzone');
   const fileInput = dz.querySelector('input[type=file]');
   const fileList  = overlay.querySelector('.dz-files');
+  const urlInput  = overlay.querySelector('.url-input');
+  const urlAddBtn = overlay.querySelector('.url-add-btn');
   const files     = [];
+  const urls      = [];
   overlay._files  = files;
+  overlay._urls   = urls;
 
   const human = b => b<1024 ? b+' B' : b<1048576 ? (b/1024).toFixed(0)+' KB' : (b/1048576).toFixed(1)+' MB';
-  const renderFiles = () => {
+  const getFileIcon = (ext) => {
+    const e = (ext || '').toLowerCase();
+    if (['jpg','jpeg','png','webp','gif','svg'].includes(e)) return '🖼️';
+    if (['mp4','webm','mov','mkv','avi'].includes(e)) return '🎬';
+    if (['mp3','wav','m4a','ogg','flac','aac'].includes(e)) return '🎵';
+    if (['pdf'].includes(e)) return '📄';
+    if (['doc','docx'].includes(e)) return '📝';
+    if (['xls','xlsx','csv'].includes(e)) return '📊';
+    if (['txt'].includes(e)) return '📃';
+    return '📎';
+  };
+
+  const renderItems = () => {
     fileList.innerHTML = '';
     files.forEach((f,i)=>{
       const row = document.createElement('div');
       row.className = 'dz-file';
-      const thumb = f.type.startsWith('image/')
+      const ext = (f.name.split('.').pop() || '?').toLowerCase();
+      const icon = getFileIcon(ext);
+      const thumb = f.type && f.type.startsWith('image/')
         ? `<img class="dz-thumb" src="${URL.createObjectURL(f)}">`
-        : `<span class="dz-thumb" style="display:grid;place-items:center;background:var(--p-soft2);font-size:.55rem;font-weight:700;color:var(--p-ink3)">${(f.name.split('.').pop()||'?').toUpperCase().slice(0,4)}</span>`;
+        : `<span class="dz-thumb" style="display:grid;place-items:center;background:var(--p-soft2);font-size:.85rem">${icon}</span>`;
       row.innerHTML = `${thumb}<span class="nm">${f.name}</span><span class="sz">${human(f.size)}</span><span class="rm">${POPUP_ICON.x}</span>`;
-      row.querySelector('.rm').onclick = () => { files.splice(i,1); renderFiles(); };
+      row.querySelector('.rm').onclick = () => { files.splice(i,1); renderItems(); };
+      fileList.appendChild(row);
+    });
+    urls.forEach((url,i)=>{
+      const row = document.createElement('div');
+      row.className = 'dz-file';
+      row.innerHTML = `<span class="dz-thumb" style="display:grid;place-items:center;background:var(--p-soft2);font-size:.85rem">🔗</span><span class="nm" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${url}</span><span class="rm">${POPUP_ICON.x}</span>`;
+      row.querySelector('.rm').onclick = () => { urls.splice(i,1); renderItems(); };
       fileList.appendChild(row);
     });
   };
-  const addFiles = list => { [...list].forEach(f=>files.push(f)); renderFiles(); };
+
+  const addFiles = list => { [...list].forEach(f=>files.push(f)); renderItems(); };
 
   dz.onclick   = () => fileInput.click();
   dz.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInput.click(); } };
@@ -458,6 +506,26 @@ function _wireModal(overlay, key, p){
   ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.add('drag'); }));
   ['dragleave','drop'].forEach(ev    => dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.remove('drag'); }));
   dz.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+  /* --- URL Input --- */
+  if(urlAddBtn && urlInput){
+    const addUrl = () => {
+      const url = urlInput.value.trim();
+      if(!url) return;
+      if(!url.match(/^https?:\/\/|^\/\//)) {
+        statusTxt.textContent = 'Ingresa una URL válida (ej: https://...)';
+        statusTxt.style.color = '#dc2626';
+        setTimeout(()=>{ statusTxt.style.color = ''; }, 3000);
+        return;
+      }
+      if(!urls.includes(url)) urls.push(url);
+      urlInput.value = '';
+      renderItems();
+      statusTxt.textContent = `${urls.length} URL${urls.length!==1?'s':''} agregada${urls.length!==1?'s':''}`;
+    };
+    urlAddBtn.onclick = addUrl;
+    urlInput.onkeypress = e => { if(e.key==='Enter'){ e.preventDefault(); addUrl(); } };
+  }
 
   /* --- EJECUTAR --- */
   const execBtn = overlay.querySelector('.exec-btn');
@@ -484,7 +552,7 @@ function _wireModal(overlay, key, p){
       const r = await fetch('/api/create',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ action:key, voice, config, files:filePayload })
+        body: JSON.stringify({ action:key, voice, config, files:filePayload, urls:urls.length > 0 ? urls : undefined })
       });
       const data = await r.json();
       if(!r.ok || !data.ok) throw new Error(data.error || ('HTTP '+r.status));

@@ -188,6 +188,43 @@
 .mic-btn.rec ~ .voice-status .live-dot { display: inline-block; }
 @keyframes p-blink { 50% { opacity: .3; } }
 
+/* ── LANGUAGE SELECTOR ───────────────────────────────────────────── */
+.lang-selector { display: flex; align-items: center; }
+.lang-select {
+  background: var(--p-soft);
+  border: 1px solid var(--p-line2);
+  color: var(--p-ink);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font: inherit;
+  font-family: var(--p-font);
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .15s;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236a7490' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  padding-right: 26px;
+}
+.lang-select:focus { outline: none; border-color: var(--c); }
+.lang-select option { background: #1a2035; color: #e0e6ff; }
+
+/* ── UPLOAD SECTION ──────────────────────────────────────────────── */
+.upload-info {
+  background: color-mix(in srgb,var(--c) 8%,transparent);
+  border: 1px solid color-mix(in srgb,var(--c) 20%,var(--p-line));
+  border-radius: var(--p-radius-sm);
+  padding: 12px 13px;
+  font-size: .78rem;
+  color: var(--p-ink2);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.upload-info strong { color: var(--p-ink); display: block; margin-bottom: 6px; }
+
 /* ── RADIO PILLS ─────────────────────────────────────────────────── */
 .pills { display: flex; flex-wrap: wrap; gap: 7px; }
 .pill  { position: relative; }
@@ -411,6 +448,52 @@ select option { background: #1a2035; color: #e0e6ff; }
 .dz-file .rm  { cursor: pointer; color: var(--p-ink3); width: 18px; height: 18px; display: grid; place-items: center; border-radius: 5px; }
 .dz-file .rm:hover { background: rgba(220,38,38,.15); color: #dc2626; }
 .dz-thumb     { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; flex: none; }
+
+/* ── URL INPUT SECTION ───────────────────────────────────────────── */
+.url-input-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--p-line);
+}
+.url-input-section label {
+  display: block;
+  font-size: .76rem;
+  font-weight: 600;
+  color: var(--p-ink2);
+  margin-bottom: 7px;
+}
+.url-input {
+  width: 100%;
+  font: inherit;
+  font-family: var(--p-font);
+  font-size: .85rem;
+  color: var(--p-ink);
+  background: var(--p-soft);
+  border: 1px solid var(--p-line2);
+  border-radius: 9px;
+  padding: 9px 11px;
+  margin-bottom: 7px;
+  cursor: text;
+  transition: .15s;
+}
+.url-input:focus { outline: none; border-color: var(--c); }
+.url-input::placeholder { color: var(--p-ink3); }
+.url-add-btn {
+  width: 100%;
+  background: color-mix(in srgb,var(--c) 15%,var(--p-soft));
+  border: 1px solid color-mix(in srgb,var(--c) 25%,var(--p-line));
+  color: var(--p-ink);
+  font: inherit;
+  font-family: var(--p-font);
+  font-weight: 600;
+  font-size: .8rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: .15s;
+}
+.url-add-btn:hover { background: color-mix(in srgb,var(--c) 25%,var(--p-soft)); border-color: var(--c); }
+.url-add-btn:active { transform: scale(.98); }
 
 /* ── FOOTER / EXECUTE BUTTON ─────────────────────────────────────── */
 .m-foot {
