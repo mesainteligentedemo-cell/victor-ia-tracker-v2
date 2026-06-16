@@ -305,6 +305,7 @@
                 <button class="hud-btn" onclick="toggleInfo()">Info</button>
                 <button class="hud-btn" onclick="location.href='/biblioteca.html'" style="border-color:rgba(255,214,10,0.45)">🗂️ Biblioteca</button>
                 <button class="hud-btn" onclick="location.href='/popups.html'">+ Crear</button>
+                <button class="hud-btn" id="hud-logout" style="display:none" onclick="viaLogout()">Salir</button>
             </div>
         </div>
     </div>
@@ -840,5 +841,24 @@
     <!-- POPUPS: mount point + lógica completa -->
     <div id="popups-root"></div>
     <script src="popups-exec.js"></script>
+    <script>
+      // Muestra "Salir" sólo si hay sesión activa
+      (function(){
+        var TOKEN_KEY = 'victoria_session_token';
+        if (localStorage.getItem(TOKEN_KEY)) {
+          var b = document.getElementById('hud-logout');
+          if (b) b.style.display = '';
+        }
+        window.viaLogout = function(){
+          var t = localStorage.getItem(TOKEN_KEY);
+          if (t) {
+            fetch('/api/auth-me', { method:'DELETE', headers:{ 'Authorization':'Bearer '+t } }).catch(function(){});
+          }
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem('victoria_user');
+          location.href = '/login.html';
+        };
+      })();
+    </script>
 </body>
 </html>

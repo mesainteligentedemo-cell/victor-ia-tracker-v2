@@ -1,74 +1,54 @@
-// Victor IA Tracker — /api/library-delete
-// DELETE: Elimina un activo de la biblioteca por fileId
-// Body JSON: { fileId }
-// Retorna: { ok, deleted }
+// Victor IA Tracker — /api/library-delete  (DELETE, auth)
+// Soft-delete en Supabase + borra el binario en Cloudinary (si hay public_id).
+// Body: { fileId }   (o ?fileId=)
+import { cors, parseBody, supabaseEnv, sb, requireAuth, cloudinaryDestroy } from './_lib.js';
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
+  cors(res, 'DELETE,POST,OPTIONS');
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method !== 'DELETE') {
-    return res.status(405).json({ ok: false, error: 'Method not allowed. Use DELETE.' });
+  if (req.method !== 'DELETE' && req.method !== 'POST') {
+    return res.status(405).json({ ok: false, error: 'Usa DELETE.' });
   }
 
-  let body = req.body;
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body); } catch { body = {}; }
-  }
-  body = body || {};
+  if (!supabaseEnv().ok) return res.status(500).json({ ok: false, error: 'Backend no configurado.' });
 
-  // Soporta fileId en body o como query param (?fileId=xxx)
-  const fileId = body.fileId || req.query.fileId;
+  const auth = await requireAuth(req);
+  if (auth.error) return res.status(401).json({ ok: false, error: auth.error });
 
-  if (!fileId) {
-    return res.status(400).json({ ok: false, error: 'Falta el campo "fileId".' });
-  }
+  const fileId = parseBody(req).fileId || req.query.fileId;
+  if (!fileId) return res.status(400).json({ ok: false, error: 'Falta "fileId".' });
 
-  // ── Supabase (si está configurado) ──────────────────────────────────────────
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY;
+  try {
+    // Trae el activo SOLO si pertenece al usuario y no está eliminado.
+    const rows = await sb('library_assets')
+      .select('id,public_id,filename,mime_type,eliminado_at')
+      .eq('id', fileId)
+      .eq('user_id', auth.userId)
+      .limit(1)
+      .run();
 
-  if (supabaseUrl && supabaseKey) {
-    try {
-      // Primero obtenemos el activo para saber la URL de almacenamiento
-      const getRes = await fetch(`${supabaseUrl}/rest/v1/library_assets?id=eq.${fileId}&select=id,storage_url,filename`, {
-        headers: {
-          'apikey': supabaseKey,
-          'Authorization': `Bearer ${supabaseKey}`
-        }
-      });
-      const rows = await getRes.json();
-      if (!rows || rows.length === 0) {
-        return res.status(404).json({ ok: false, error: `Activo ${fileId} no encontrado.` });
-      }
-
-      // Eliminar el registro de la BD
-      const delRes = await fetch(`${supabaseUrl}/rest/v1/library_assets?id=eq.${fileId}`, {
-        method: 'DELETE',
-        headers: {
-          'apikey': supabaseKey,
-          'Authorization': `Bearer ${supabaseKey}`,
-          'Prefer': 'return=minimal'
-        }
-      });
-      if (!delRes.ok) {
-        const errText = await delRes.text();
-        throw new Error(`Supabase delete ${delRes.status}: ${errText}`);
-      }
-
-      return res.status(200).json({ ok: true, deleted: fileId, filename: rows[0].filename });
-    } catch (e) {
-      console.error('Supabase delete error:', e.message);
-      return res.status(500).json({ ok: false, error: 'Error al eliminar de la base de datos.' });
+    const asset = rows && rows[0];
+    if (!asset || asset.eliminado_at) {
+      return res.status(404).json({ ok: false, error: 'Activo no encontrado.' });
     }
-  }
 
-  // ── Sin DB: retornar ok simulado ─────────────────────────────────────────────
-  return res.status(200).json({
-    ok: true,
-    deleted: fileId,
-    warning: 'Sin base de datos configurada — operación simulada. Configura SUPABASE_URL y SUPABASE_SERVICE_KEY en Vercel.'
-  });
+    // Borra el binario en Cloudinary (no bloquea el soft-delete si falla).
+    if (asset.public_id) {
+      const rt = (asset.mime_type || '').startsWith('video/') ? 'video'
+               : (asset.mime_type || '').startsWith('image/') ? 'image' : 'raw';
+      await cloudinaryDestroy(asset.public_id, rt);
+    }
+
+    // Soft-delete.
+    await sb('library_assets')
+      .update({ eliminado_at: new Date().toISOString() })
+      .eq('id', fileId)
+      .eq('user_id', auth.userId)
+      .run();
+
+    return res.status(200).json({ ok: true, deleted: fileId, filename: asset.filename });
+  } catch (e) {
+    console.error('library-delete error:', e.message);
+    return res.status(500).json({ ok: false, error: e.message });
+  }
 }

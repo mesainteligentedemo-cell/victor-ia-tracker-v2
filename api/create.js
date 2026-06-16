@@ -29,7 +29,7 @@ const ACTION_LABELS = {
 };
 
 // Guarda un activo en la biblioteca via Supabase (no bloquea la respuesta principal)
-async function saveToLibrary({ jobId, action, voice, config, result_url, result_thumbnail_url }) {
+async function saveToLibrary({ jobId, action, voice, config, result_url, result_thumbnail_url, user_id }) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey || !result_url) return null;
@@ -42,6 +42,7 @@ async function saveToLibrary({ jobId, action, voice, config, result_url, result_
 
   const asset = {
     id:            `asset_${jobId}`,
+    user_id:       user_id || null,
     filename:      `${jobId}.${extForAction(action)}`,
     original_name: name.trim() || `${action} generado`,
     category:      ACTION_CATEGORY[action] || 'otros',
@@ -103,7 +104,7 @@ export default async function handler(req, res) {
   }
   body = body || {};
 
-  const { action, voice, config, files, result_url, result_thumbnail_url } = body;
+  const { action, voice, config, files, result_url, result_thumbnail_url, user_id } = body;
 
   if (!action) {
     return res.status(400).json({ ok: false, error: 'Falta el campo "action".' });
@@ -138,7 +139,7 @@ export default async function handler(req, res) {
   // O cuando el popup incluye directamente una URL de resultado.
   let libraryAssetId = null;
   if (result_url) {
-    libraryAssetId = await saveToLibrary({ jobId, action, voice, config, result_url, result_thumbnail_url });
+    libraryAssetId = await saveToLibrary({ jobId, action, voice, config, result_url, result_thumbnail_url, user_id });
   }
 
   return res.status(200).json({

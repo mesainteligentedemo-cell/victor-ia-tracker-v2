@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso — Victor IA Tracker</title>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;
+      --border:rgba(255,214,10,.12);--border2:rgba(255,255,255,.06);
+      --accent:#ffd60a;--accent-dim:rgba(255,214,10,.12);
+      --text:#e0e6ff;--text2:#a0a6c0;--text3:#5a6070;--red:#ff4b4b;--green:#22c55e;
+    }
+    body{
+      background:var(--bg);color:var(--text);
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;
+      background-image:radial-gradient(circle at 20% 20%,rgba(255,214,10,.05),transparent 40%),radial-gradient(circle at 80% 80%,rgba(255,214,10,.04),transparent 40%);
+    }
+    .card{
+      width:100%;max-width:400px;background:var(--surface);
+      border:1px solid var(--border);border-radius:16px;padding:2.5rem 2rem;
+      box-shadow:0 24px 64px rgba(0,0,0,.5);
+    }
+    .brand{text-align:center;margin-bottom:1.75rem}
+    .brand .logo{
+      font-size:1.4rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+      color:var(--accent);margin-bottom:.4rem;
+    }
+    .brand .sub{font-size:.74rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em}
+    .tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;background:var(--surface2);padding:.3rem;border-radius:10px}
+    .tab{
+      flex:1;text-align:center;padding:.55rem;border-radius:7px;font-size:.78rem;font-weight:700;
+      text-transform:uppercase;letter-spacing:.04em;cursor:pointer;color:var(--text2);transition:.2s;border:none;background:none;
+    }
+    .tab.active{background:var(--accent);color:#0a0e1a}
+    .field{margin-bottom:1rem}
+    .field label{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text2);margin-bottom:.4rem}
+    .field input{
+      width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+      padding:.65rem .8rem;border-radius:9px;font-size:.9rem;outline:none;transition:border-color .2s;
+    }
+    .field input:focus{border-color:rgba(255,214,10,.45)}
+    .field input::placeholder{color:var(--text3)}
+    .row-register{display:none}
+    .submit{
+      width:100%;margin-top:.5rem;padding:.75rem;border:none;border-radius:9px;
+      background:var(--accent);color:#0a0e1a;font-size:.85rem;font-weight:800;text-transform:uppercase;
+      letter-spacing:.04em;cursor:pointer;transition:.2s;
+    }
+    .submit:hover{background:#ffe44d;transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,214,10,.3)}
+    .submit:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+    .msg{margin-top:1rem;font-size:.8rem;text-align:center;min-height:1.2em}
+    .msg.error{color:var(--red)}
+    .msg.success{color:var(--green)}
+    .hint{margin-top:1.25rem;font-size:.72rem;color:var(--text3);text-align:center;line-height:1.5}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="logo">Victor IA</div>
+      <div class="sub">Tracker · Biblioteca</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="switchMode('login')">Entrar</button>
+      <button class="tab" id="tab-register" onclick="switchMode('register')">Crear cuenta</button>
+    </div>
+
+    <form id="auth-form" onsubmit="return submitAuth(event)">
+      <div class="field row-register">
+        <label>Nombre</label>
+        <input type="text" id="f-nombre" placeholder="Tu nombre" autocomplete="name">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="f-email" placeholder="tu@correo.com" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="f-password" placeholder="••••••••" autocomplete="current-password" required minlength="8">
+      </div>
+      <div class="field row-register">
+        <label>Código de invitación <span style="color:var(--text3);text-transform:none">(si aplica)</span></label>
+        <input type="text" id="f-invite" placeholder="Opcional">
+      </div>
+      <button type="submit" class="submit" id="submit-btn">Entrar</button>
+    </form>
+
+    <div class="msg" id="msg"></div>
+    <div class="hint">Acceso interno de Victor IA. Tus activos quedan asociados a tu cuenta.</div>
+  </div>
+
+  <script>
+    const TOKEN_KEY = 'victoria_session_token';
+    let mode = 'login';
+
+    // Si ya hay sesión, ir directo a la biblioteca
+    if (localStorage.getItem(TOKEN_KEY)) {
+      location.replace('/biblioteca.html');
+    }
+
+    function switchMode(m){
+      mode = m;
+      document.getElementById('tab-login').classList.toggle('active', m==='login');
+      document.getElementById('tab-register').classList.toggle('active', m==='register');
+      document.querySelectorAll('.row-register').forEach(el=>el.style.display = m==='register' ? 'block' : 'none');
+      document.getElementById('submit-btn').textContent = m==='register' ? 'Crear cuenta' : 'Entrar';
+      document.getElementById('f-password').setAttribute('autocomplete', m==='register' ? 'new-password' : 'current-password');
+      setMsg('');
+    }
+
+    function setMsg(text, type=''){
+      const el = document.getElementById('msg');
+      el.textContent = text; el.className = 'msg ' + type;
+    }
+
+    async function submitAuth(e){
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const email = document.getElementById('f-email').value.trim();
+      const password = document.getElementById('f-password').value;
+      const nombre = document.getElementById('f-nombre').value.trim();
+      const invite = document.getElementById('f-invite').value.trim();
+
+      btn.disabled = true; btn.textContent = mode==='register' ? 'Creando…' : 'Entrando…';
+      setMsg('');
+
+      const endpoint = mode==='register' ? '/api/auth-register' : '/api/auth-login';
+      const payload = mode==='register' ? { email, password, nombre, invite } : { email, password };
+
+      try{
+        const res = await fetch(endpoint, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if(data.ok && data.token){
+          localStorage.setItem(TOKEN_KEY, data.token);
+          localStorage.setItem('victoria_user', JSON.stringify(data.user||{}));
+          setMsg('✓ Listo, redirigiendo…', 'success');
+          setTimeout(()=>location.replace('/biblioteca.html'), 500);
+        }else{
+          setMsg(data.error || 'No se pudo completar.', 'error');
+          btn.disabled = false; btn.textContent = mode==='register' ? 'Crear cuenta' : 'Entrar';
+        }
+      }catch(err){
+        setMsg('Error de conexión. Intenta de nuevo.', 'error');
+        btn.disabled = false; btn.textContent = mode==='register' ? 'Crear cuenta' : 'Entrar';
+      }
+      return false;
+    }
+  </script>
+</body>
+</html>

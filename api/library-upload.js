@@ -1,95 +1,67 @@
-// Victor IA Tracker — /api/library-upload
-// POST: Guarda un nuevo activo en la biblioteca
-// Body JSON: { filename, original_name, category, mime_type, file_size, storage_url, thumbnail_url, metadata }
-// Retorna: { ok, fileId, url }
+// Victor IA Tracker — /api/library-upload  (POST, auth)
+// Registra en Supabase un activo YA subido (a Cloudinary o a otra URL/CDN).
+// El binario no pasa por aquí: el navegador sube a Cloudinary con la firma de
+// /api/library-sign y luego llama a este endpoint con los metadatos resultantes.
+//
+// Body: { filename, original_name, category, mime_type, file_size,
+//         storage_url, thumbnail_url, public_id, prompt, metadata }
+import { cors, parseBody, supabaseEnv, sb, requireAuth, categoriaFromMime } from './_lib.js';
+
+const VALID = ['imagenes','videos','presentaciones','voice_overs','musica','documentos','otros'];
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
+  cors(res, 'POST,OPTIONS');
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method !== 'POST') {
-    return res.status(405).json({ ok: false, error: 'Method not allowed. Use POST.' });
-  }
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Usa POST.' });
 
-  let body = req.body;
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body); } catch { body = {}; }
-  }
-  body = body || {};
+  if (!supabaseEnv().ok) return res.status(500).json({ ok: false, error: 'Backend no configurado.' });
 
+  const auth = await requireAuth(req);
+  if (auth.error) return res.status(401).json({ ok: false, error: auth.error });
+
+  const b = parseBody(req);
   const {
-    filename, original_name, category, mime_type,
-    file_size = 0, storage_url, thumbnail_url = '', metadata = {}
-  } = body;
+    filename, original_name, storage_url,
+    mime_type = 'application/octet-stream',
+    file_size = 0, thumbnail_url = '', public_id = null,
+    prompt = '', metadata = {},
+  } = b;
 
-  // Validaciones básicas
-  const VALID_CATEGORIES = ['imagenes','videos','presentaciones','voice_overs','musica','documentos','otros'];
-  if (!filename || !original_name || !category || !storage_url) {
-    return res.status(400).json({
-      ok: false,
-      error: 'Faltan campos requeridos: filename, original_name, category, storage_url'
-    });
-  }
-  if (!VALID_CATEGORIES.includes(category)) {
-    return res.status(400).json({
-      ok: false,
-      error: `Categoría inválida. Usa: ${VALID_CATEGORIES.join(', ')}`
-    });
+  if (!filename || !original_name || !storage_url) {
+    return res.status(400).json({ ok: false, error: 'Faltan campos: filename, original_name, storage_url.' });
   }
 
-  const fileId = `asset_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-  const created_at = new Date().toISOString();
+  // Categoría: explícita si es válida, si no se infiere del MIME.
+  let category = b.category;
+  if (!VALID.includes(category)) category = categoriaFromMime(mime_type);
+
+  // Límite duro de tamaño (100 MB)
+  const size = parseInt(file_size) || 0;
+  if (size > 100 * 1024 * 1024) {
+    return res.status(413).json({ ok: false, error: 'El archivo excede el límite de 100MB.' });
+  }
 
   const asset = {
-    id: fileId,
-    filename,
-    original_name,
+    id: `asset_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+    user_id: auth.userId,
+    filename: String(filename).slice(0, 255),
+    original_name: String(original_name).slice(0, 300),
     category,
-    mime_type: mime_type || 'application/octet-stream',
-    file_size: parseInt(file_size) || 0,
+    mime_type,
+    file_size: size,
     storage_url,
     thumbnail_url,
-    created_at,
-    metadata
+    public_id,
+    prompt: String(prompt || '').slice(0, 2000),
+    metadata: metadata && typeof metadata === 'object' ? metadata : {},
   };
 
-  // ── Supabase (si está configurado) ──────────────────────────────────────────
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY;
-
-  if (supabaseUrl && supabaseKey) {
-    try {
-      const r = await fetch(`${supabaseUrl}/rest/v1/library_assets`, {
-        method: 'POST',
-        headers: {
-          'apikey': supabaseKey,
-          'Authorization': `Bearer ${supabaseKey}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=representation'
-        },
-        body: JSON.stringify(asset)
-      });
-      if (!r.ok) {
-        const errText = await r.text();
-        throw new Error(`Supabase ${r.status}: ${errText}`);
-      }
-      const [saved] = await r.json();
-      return res.status(201).json({ ok: true, fileId: saved.id, url: saved.storage_url, asset: saved });
-    } catch (e) {
-      console.error('Supabase insert error:', e.message);
-      // No bloqueamos — retornamos el asset generado igual
-    }
+  try {
+    const saved = await sb('library_assets').insert(asset).run();
+    const row = saved[0];
+    return res.status(201).json({ ok: true, fileId: row.id, url: row.storage_url, thumbnail: row.thumbnail_url, asset: row });
+  } catch (e) {
+    console.error('library-upload error:', e.message);
+    return res.status(500).json({ ok: false, error: e.message });
   }
-
-  // ── Sin DB: retornar el asset generado (se pierde en serverless) ────────────
-  // En producción SIEMPRE configurar SUPABASE_URL + SUPABASE_SERVICE_KEY
-  return res.status(201).json({
-    ok: true,
-    fileId,
-    url: storage_url,
-    asset,
-    warning: 'Sin base de datos configurada — el activo no persiste entre requests. Configura SUPABASE_URL y SUPABASE_SERVICE_KEY en Vercel.'
-  });
 }

@@ -531,6 +531,9 @@
   <div class="header-divider"></div>
   <div class="header-title">🗂️ Mi Biblioteca de Activos</div>
   <div class="header-actions">
+    <span id="user-badge" style="display:none;font-size:0.74rem;color:var(--text2);">
+      <span style="color:var(--accent);font-weight:700;" id="user-name">—</span>
+    </span>
     <button class="btn btn-ghost" onclick="openUploadModal()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Subir activo
@@ -539,6 +542,10 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
       Crear nuevo
     </a>
+    <button class="btn btn-ghost" onclick="logout()" title="Cerrar sesión">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Salir
+    </button>
   </div>
 </header>
 
@@ -603,7 +610,14 @@
       <input type="file" id="file-input" multiple onchange="onFilesSelected(this.files)">
       <div class="dropzone-icon">📁</div>
       <p>Arrastra archivos aquí o <strong>haz clic para seleccionar</strong></p>
-      <p style="margin-top:0.35rem;font-size:0.72rem;color:#5a6070">Imágenes, videos, audio, documentos</p>
+      <p style="margin-top:0.35rem;font-size:0.72rem;color:#5a6070">Imágenes, videos, audio, documentos · máx 100MB</p>
+    </div>
+
+    <div id="upload-progress-wrap" style="display:none;margin-bottom:1rem;">
+      <div style="height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;">
+        <div id="upload-progress-bar" style="height:100%;width:0%;background:var(--accent);transition:width .2s;"></div>
+      </div>
+      <div id="upload-progress-text" style="font-size:0.7rem;color:var(--text2);margin-top:0.4rem;text-align:center;">Subiendo…</div>
     </div>
 
     <div class="upload-field">
@@ -640,6 +654,45 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// ── Auth ────────────────────────────────────────────────────────────────────
+const TOKEN_KEY = 'victoria_session_token';
+function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
+
+// Gate: sin token → al login
+if (!getToken()) { location.replace('/login.html'); }
+
+// fetch con Authorization automático; si 401 → logout
+async function authFetch(url, opts = {}){
+  const headers = Object.assign({}, opts.headers || {}, { 'Authorization': 'Bearer ' + getToken() });
+  const res = await fetch(url, Object.assign({}, opts, { headers }));
+  if (res.status === 401) { doLogoutRedirect(); throw new Error('Sesión expirada'); }
+  return res;
+}
+
+function doLogoutRedirect(){
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem('victoria_user');
+  location.replace('/login.html');
+}
+
+async function logout(){
+  try { await authFetch('/api/auth-me', { method: 'DELETE' }); } catch {}
+  doLogoutRedirect();
+}
+
+async function loadUser(){
+  try{
+    const res = await authFetch('/api/auth-me');
+    const data = await res.json();
+    if (data.ok && data.user){
+      const badge = document.getElementById('user-badge');
+      document.getElementById('user-name').textContent = data.user.nombre || data.user.email;
+      badge.style.display = 'inline';
+      window.__usage = data.usage || { count:0, bytes:0 };
+    }
+  }catch(e){ /* authFetch ya maneja 401 */ }
+}
+
 // ── Config ──────────────────────────────────────────────────────────────────
 const CATEGORIES = [
   { id: 'todos',          label: 'Todos',          icon: '✦' },
@@ -666,6 +719,7 @@ let searchTimeout = null;
 
 // ── Init ─────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+  loadUser();
   renderCategories();
   loadAssets();
   setupDropzone();
@@ -705,7 +759,7 @@ async function loadAssets() {
   if (to)     params.set('to', to);
 
   try {
-    const res = await fetch(`/api/library?${params}`);
+    const res = await authFetch(`/api/library?${params}`);
     const data = await res.json();
     allAssets = data.assets || [];
     renderGrid(allAssets);
@@ -795,7 +849,11 @@ function updateStats(assets) {
   const total = assets.length;
   const catLabel = currentCategory === 'todos' ? 'todos' : (CATEGORIES.find(c=>c.id===currentCategory)?.label || currentCategory);
   const totalSize = assets.reduce((sum, a) => sum + (a.file_size || 0), 0);
-  bar.innerHTML = `<strong>${total}</strong> activo${total !== 1 ? 's' : ''} en <span style="color:var(--text)">${catLabel}</span> <span class="dot">·</span> ${formatSize(totalSize)} total`;
+  let html = `<strong>${total}</strong> activo${total !== 1 ? 's' : ''} en <span style="color:var(--text)">${catLabel}</span> <span class="dot">·</span> ${formatSize(totalSize)} en vista`;
+  if (window.__usage) {
+    html += ` <span class="dot">·</span> <span style="color:var(--text2)">Cuenta: <strong>${window.__usage.count}</strong> activos · ${formatSize(window.__usage.bytes)}</span>`;
+  }
+  bar.innerHTML = html;
 }
 
 // ── Search debounce ───────────────────────────────────────────────────────────
@@ -824,7 +882,7 @@ async function confirmDelete() {
   btn.textContent = 'Eliminando…';
 
   try {
-    const res = await fetch('/api/library-delete', {
+    const res = await authFetch('/api/library-delete', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fileId: deleteTargetId })
@@ -861,6 +919,7 @@ function closeUploadModal() {
   document.getElementById('upload-url').value = '';
   document.getElementById('file-input').value = '';
   document.getElementById('dropzone').querySelector('p').textContent = 'Arrastra archivos aquí o haz clic para seleccionar';
+  hideUploadProgress();
 }
 
 function setupDropzone() {
@@ -889,6 +948,58 @@ function onFilesSelected(files) {
   else if (file.type === 'application/pdf' || file.type.includes('document')) sel.value = 'documentos';
 }
 
+const MAX_BYTES = 100 * 1024 * 1024; // 100MB
+
+// Sube el binario DIRECTO a Cloudinary usando la firma del backend. Devuelve la
+// metadata (secure_url, public_id, bytes, thumbnail). Reporta progreso por XHR.
+function uploadToCloudinary(file, sign){
+  return new Promise((resolve, reject) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('api_key', sign.apiKey);
+    fd.append('timestamp', sign.timestamp);
+    fd.append('signature', sign.signature);
+    fd.append('folder', sign.folder);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', sign.uploadUrl);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) setUploadProgress(Math.round((e.loaded / e.total) * 95));
+    };
+    xhr.onload = () => {
+      try {
+        const r = JSON.parse(xhr.responseText);
+        if (xhr.status >= 200 && xhr.status < 300 && r.secure_url) resolve(r);
+        else reject(new Error(r.error?.message || 'Error al subir a Cloudinary'));
+      } catch { reject(new Error('Respuesta inválida de Cloudinary')); }
+    };
+    xhr.onerror = () => reject(new Error('Error de red al subir a Cloudinary'));
+    xhr.send(fd);
+  });
+}
+
+function setUploadProgress(pct){
+  document.getElementById('upload-progress-wrap').style.display = 'block';
+  document.getElementById('upload-progress-bar').style.width = pct + '%';
+  document.getElementById('upload-progress-text').textContent = pct >= 95 ? 'Guardando en biblioteca…' : `Subiendo… ${pct}%`;
+}
+function hideUploadProgress(){
+  document.getElementById('upload-progress-wrap').style.display = 'none';
+  document.getElementById('upload-progress-bar').style.width = '0%';
+}
+
+// Construye una thumbnail de Cloudinary (c_thumb,w_300,h_300,q_auto,f_auto).
+function cloudinaryThumb(secureUrl, resourceType){
+  if (resourceType === 'image') {
+    return secureUrl.replace('/upload/', '/upload/c_thumb,w_300,h_300,q_auto,f_auto/');
+  }
+  if (resourceType === 'video') {
+    // frame del video como jpg
+    return secureUrl.replace('/upload/', '/upload/c_thumb,w_300,h_300,q_auto/').replace(/\.[^.]+$/, '.jpg');
+  }
+  return '';
+}
+
 async function submitUpload() {
   const name     = document.getElementById('upload-name').value.trim();
   const category = document.getElementById('upload-category').value;
@@ -898,26 +1009,57 @@ async function submitUpload() {
 
   if (!name) { showToast('Ingresa un nombre para el activo', 'error'); return; }
   if (!url && !file) { showToast('Ingresa una URL o selecciona un archivo', 'error'); return; }
+  if (file && file.size > MAX_BYTES) { showToast('El archivo supera el límite de 100MB', 'error'); return; }
 
   const btn = document.getElementById('upload-btn');
   btn.disabled = true;
-  btn.textContent = 'Guardando…';
+  btn.textContent = 'Subiendo…';
 
-  const payload = {
-    filename:      file ? file.name : (url.split('/').pop() || 'asset'),
-    original_name: name,
-    category,
-    mime_type:     file ? file.type : 'application/octet-stream',
-    file_size:     file ? file.size : 0,
-    storage_url:   url || '#',
-    thumbnail_url: '',
-    metadata:      {}
-  };
-
+  let payload;
   try {
-    const res = await fetch('/api/library-upload', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    if (file) {
+      // 1) Pedir firma al backend
+      const rt = file.type.startsWith('video/') ? 'video'
+               : file.type.startsWith('image/') ? 'image' : 'auto';
+      const signRes = await authFetch('/api/library-sign', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resourceType: rt })
+      });
+      const sign = await signRes.json();
+      if (!sign.ok) throw new Error(sign.error || 'No se pudo firmar la subida');
+
+      // 2) Subir binario directo a Cloudinary
+      const up = await uploadToCloudinary(file, sign);
+      setUploadProgress(96);
+
+      payload = {
+        filename:      file.name,
+        original_name: name,
+        category,
+        mime_type:     file.type || 'application/octet-stream',
+        file_size:     up.bytes || file.size,
+        storage_url:   up.secure_url,
+        thumbnail_url: cloudinaryThumb(up.secure_url, up.resource_type),
+        public_id:     up.public_id,
+        metadata:      { width: up.width, height: up.height, format: up.format, resource_type: up.resource_type }
+      };
+    } else {
+      // Sólo URL externa (ya está en un CDN)
+      payload = {
+        filename:      url.split('/').pop() || 'asset',
+        original_name: name,
+        category,
+        mime_type:     'application/octet-stream',
+        file_size:     0,
+        storage_url:   url,
+        thumbnail_url: '',
+        metadata:      { source: 'external_url' }
+      };
+    }
+
+    // 3) Registrar en Supabase
+    const res = await authFetch('/api/library-upload', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
     const data = await res.json();
@@ -925,12 +1067,14 @@ async function submitUpload() {
       showToast(`✓ "${name}" guardado en biblioteca`, 'success');
       closeUploadModal();
       loadAssets();
+      loadUser();
     } else {
       showToast(`Error: ${data.error || 'No se pudo guardar'}`, 'error');
     }
   } catch (e) {
-    showToast('Error de conexión al guardar', 'error');
+    showToast(e.message || 'Error al subir el activo', 'error');
   } finally {
+    hideUploadProgress();
     btn.disabled = false;
     btn.textContent = 'Guardar en biblioteca';
   }
