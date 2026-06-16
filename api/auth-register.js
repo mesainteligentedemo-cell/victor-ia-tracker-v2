@@ -42,10 +42,18 @@ export default async function handler(req, res) {
       return res.status(409).json({ ok: false, error: 'Ya existe una cuenta con ese email.' });
     }
 
+    // 1. Crear organización
+    const orgInserted = await sb('auth_orgs').insert({
+      nombre: cleanEmail
+    }).run();
+    const org = orgInserted[0];
+
+    // 2. Crear usuario CON org_id
     const inserted = await sb('auth_usuarios').insert({
       email: cleanEmail,
       password_hash: hashPassword(password),
       nombre: (nombre || '').trim() || null,
+      org_id: org.id,
     }).run();
 
     const user = inserted[0];
@@ -57,7 +65,7 @@ export default async function handler(req, res) {
       ok: true,
       token,
       expires_at: expires,
-      user: { id: user.id, email: user.email, nombre: user.nombre || '' },
+      user: { id: user.id, email: user.email, nombre: user.nombre || '', org_id: org.id },
     });
   } catch (e) {
     console.error('auth-register error:', e.message);

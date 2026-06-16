@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   try {
     let q = sb('library_assets')
       .select('*')
-      .eq('user_id', auth.userId)
+      .eq('org_id', auth.orgId)
       .is('eliminado_at', 'null')
       .order('created_at')
       .limit(limitNum);

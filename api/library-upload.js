@@ -44,6 +44,7 @@ export default async function handler(req, res) {
   const asset = {
     id: `asset_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
     user_id: auth.userId,
+    org_id: auth.orgId,
     filename: String(filename).slice(0, 255),
     original_name: String(original_name).slice(0, 300),
     category,

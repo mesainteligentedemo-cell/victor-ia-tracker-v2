@@ -19,11 +19,11 @@ export default async function handler(req, res) {
   if (!fileId) return res.status(400).json({ ok: false, error: 'Falta "fileId".' });
 
   try {
-    // Trae el activo SOLO si pertenece al usuario y no está eliminado.
+    // Trae el activo SOLO si pertenece a la org y no está eliminado.
     const rows = await sb('library_assets')
       .select('id,public_id,filename,mime_type,eliminado_at')
       .eq('id', fileId)
-      .eq('user_id', auth.userId)
+      .eq('org_id', auth.orgId)
       .limit(1)
       .run();
 
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     await sb('library_assets')
       .update({ eliminado_at: new Date().toISOString() })
       .eq('id', fileId)
-      .eq('user_id', auth.userId)
+      .eq('org_id', auth.orgId)
       .run();
 
     return res.status(200).json({ ok: true, deleted: fileId, filename: asset.filename });

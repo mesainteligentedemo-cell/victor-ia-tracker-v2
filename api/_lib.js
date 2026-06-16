@@ -105,9 +105,9 @@ export function newSessionToken() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Autenticación: valida el token de sesión y devuelve el userId.
+// Autenticación: valida el token de sesión y devuelve el userId + orgId.
 //   Token aceptado en header  Authorization: Bearer <token>  o  x-user-id
-//   Devuelve { userId, error }. Si error, el handler responde 401.
+//   Devuelve { userId, orgId, token, error }. Si error, el handler responde 401.
 // ─────────────────────────────────────────────────────────────────────────────
 export async function requireAuth(req) {
   const auth = req.headers['authorization'] || '';
@@ -127,7 +127,16 @@ export async function requireAuth(req) {
     const session = rows && rows[0];
     if (!session) return { error: 'Sesión inválida.' };
     if (new Date(session.expires_at) < new Date()) return { error: 'Sesión expirada. Inicia sesión de nuevo.' };
-    return { userId: session.user_id, token };
+
+    // Obtener org_id del usuario
+    const userRows = await sb('auth_usuarios')
+      .select('org_id')
+      .eq('id', session.user_id)
+      .limit(1)
+      .run();
+    const user = userRows && userRows[0];
+
+    return { userId: session.user_id, orgId: user?.org_id, token };
   } catch (e) {
     return { error: `Error de autenticación: ${e.message}` };
   }
