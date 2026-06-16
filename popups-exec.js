@@ -74,17 +74,19 @@ const POPUPS = {
   },
   presentacion:{
     accent:"#ea580c", cardbg:"rgba(234,88,12,.15)", cardink:"#fb923c",
-    title:"Generar Presentación", sub:"Decks profesionales en minutos",
+    title:"Generar Presentación", sub:"Decks con HyperFrames, PDF o PowerPoint",
     voicePh:"¿Cuál es el tema de tu presentación?",
     btn:"Generar Presentación",
     dz:"Arrastra documentos, imágenes o PDFs de referencia",
     fields:[
-      {type:"radio",   key:"formato",   label:"Formato",             opts:["PDF","PowerPoint","Video"], def:"PDF"},
-      {type:"slider",  key:"slides",    label:"Slides",              min:5, max:100, def:12, suffix:" slides"},
-      {type:"select",  key:"diseno",    label:"Diseño",              opts:["Minimalista","Corporativo","Creativo","Academic"], def:"Minimalista"},
-      {type:"select",  key:"colores",   label:"Colores",             opts:["Blanco/Negro","Tu Marca","Custom"], def:"Tu Marca"},
-      {type:"checks",  key:"contenido", label:"Tipo de contenido",   opts:["Texto","Imágenes","Gráficos","Tablas"], def:["Texto","Imágenes"]},
-      {type:"select",  key:"idioma",    label:"Idioma",              opts:["Español","Inglés","Português"], def:"Español"}
+      {type:"ratio",   key:"aspecto",   label:"Aspecto",             opts:["Vertical (9:16)","Cuadrado (1:1)","Horizontal (16:9)"], def:"Horizontal (16:9)"},
+      {type:"radio",   key:"salida",    label:"Formato de Salida",   opts:["Video (HyperFrames)","PDF","PowerPoint"], def:"Video (HyperFrames)"},
+      {type:"select",  key:"estilo",    label:"Estilo Visual",       opts:["Minimalista","Luxury","Corporativo","Creativo","Tech","Academic","Futurista"], def:"Minimalista"},
+      {type:"slider",  key:"slides",    label:"Número de Slides",    min:5, max:100, def:12, suffix:" slides"},
+      {type:"checks",  key:"contenido", label:"Tipo de contenido",   opts:["Texto","Imágenes","Gráficos","Tablas","Animaciones"], def:["Texto","Imágenes"]},
+      {type:"toggle",  key:"musica",    label:"Música de fondo",     on:"Sí, música original", off:"No, sin música", def:true, conditional:{showIf:"salida", equals:"Video (HyperFrames)"}},
+      {type:"toggle",  key:"voiceover", label:"Voice Over",          on:"Sí, narración", off:"No, sin narración", def:false, conditional:{showIf:"salida", equals:"Video (HyperFrames)"}},
+      {type:"select",  key:"idioma_vo", label:"Idioma VO",           opts:["Español (MX)","Inglés (USA)"], def:"Español (MX)", conditional:{showIf:"voiceover", equals:true}}
     ]
   },
   web:{
@@ -191,7 +193,9 @@ function _renderField(f){
         (f.source === 'higgsfield-imagen' ? HIGGSFIELD_MODELS.imagen : HIGGSFIELD_MODELS.video) :
         options.map(o => ({ id: o, name: o }));
       const defaultValue = displayOpts.length > 0 ? displayOpts[0].id : f.def;
-      return `<div class="sec field" data-key="${f.key}" data-type="select"><label>${f.label}</label>
+      const conditionalAttr = f.conditional ? `data-conditional='${JSON.stringify(f.conditional)}'` : '';
+      const hiddenStyle = f.conditional ? `display:none;` : '';
+      return `<div class="sec field" data-key="${f.key}" data-type="select" style="${hiddenStyle}" ${conditionalAttr}><label>${f.label}</label>
         <select name="${f.key}">${displayOpts.map(o=>{
           const val = o.id || o;
           const label = o.name || o;
@@ -203,7 +207,9 @@ function _renderField(f){
           <label class="chk"><input type="checkbox" value="${o}" ${(f.def||[]).includes(o)?'checked':''}><span>${o}</span></label>`).join('')}
         </div></div>`;
     case "toggle":
-      return `<div class="sec" data-key="${f.key}" data-type="toggle">${lbl}
+      const conditionalAttr2 = f.conditional ? `data-conditional='${JSON.stringify(f.conditional)}'` : '';
+      const hiddenStyle2 = f.conditional ? `display:none;` : '';
+      return `<div class="sec" data-key="${f.key}" data-type="toggle" style="${hiddenStyle2}" ${conditionalAttr2}>${lbl}
         <div class="toggle-wrap">
           <span class="tg-txt tg-off">${f.off}</span>
           <label class="switch"><input type="checkbox" name="${f.key}" ${f.def?'checked':''}><span class="track"></span></label>
@@ -336,6 +342,42 @@ function _wireModal(overlay, key, p){
     range.addEventListener('input', ()=>{
       valEl.textContent = (step<1 ? Number(range.value).toFixed(1) : range.value) + suffix;
     });
+  });
+
+  /* --- conditional fields --- */
+  const checkConditions = () => {
+    overlay.querySelectorAll('.sec[data-conditional]').forEach(sec=>{
+      try {
+        const cond = JSON.parse(sec.dataset.conditional);
+        if (!cond.showIf) return;
+
+        const controlSec = overlay.querySelector(`.sec[data-key="${cond.showIf}"]`);
+        if (!controlSec) return;
+
+        let controlValue = null;
+        const controlType = controlSec.dataset.type;
+        if (controlType === 'radio') {
+          const checked = controlSec.querySelector('input:checked');
+          controlValue = checked ? checked.value : null;
+        } else if (controlType === 'select') {
+          controlValue = controlSec.querySelector('select').value;
+        } else if (controlType === 'toggle') {
+          const checkbox = controlSec.querySelector('input[type=checkbox]');
+          controlValue = checkbox ? checkbox.checked : false;
+        }
+
+        const shouldShow = controlValue === cond.equals || (typeof cond.equals === 'boolean' && controlValue === cond.equals);
+        sec.style.display = shouldShow ? '' : 'none';
+      } catch (e) {
+        console.error('[popups] Error en condicional:', e);
+      }
+    });
+  };
+
+  // Ejecutar condicionales al abrir y cuando cambian los controles
+  checkConditions();
+  overlay.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('change', checkConditions);
   });
 
   /* --- Web Speech API --- */
